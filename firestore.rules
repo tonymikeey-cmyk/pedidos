@@ -7,6 +7,7 @@ rules_version = '2';
 //   - Solo los ADMINISTRADORES (documento en admins/{uid}, creado a mano en la consola)
 //     pueden ver cobros y pagos, pausar negocios y leer reportes.
 //   - Nadie puede volverse administrador desde la página.
+//   - Solo los administradores pueden eliminar un negocio completo.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -32,7 +33,7 @@ service cloud.firestore {
                         && cambia().hasOnly(['negocio', 'menu', 'actualizado']))
                     || (esAdmin() && cambia().hasOnly(['pausado', 'vence', 'activoHasta']));
 
-      allow delete: if false;
+      allow delete: if esAdmin();   // solo tú, desde el panel de control
     }
 
     match /fotos/{fotoId} {
@@ -42,7 +43,7 @@ service cloud.firestore {
         && fotoId == request.resource.data.negocio + '__' + request.resource.data.item
         && request.resource.data.data is string
         && request.resource.data.data.size() < 500000;
-      allow delete: if esDueno(resource.data.negocio);
+      allow delete: if esDueno(resource.data.negocio) || esAdmin();
     }
 
     // Reportes de errores: los manda cualquier dueño con cuenta; solo administradores los leen.

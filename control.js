@@ -22,7 +22,139 @@
   let reportes = [];
   let filtro = "todos", elegido = null;
 
-  $("version").textContent = "Versión " + VERSION;
+  // =================================================================
+  //  IDIOMA (solo este panel): español / inglés
+  // =================================================================
+  const TXT = {
+    es: {
+      titulo: "Panel de control", soloAdmins: "Acceso solo para administradores.", correo: "Correo", clave: "Contraseña",
+      entrar: "Entrar", sinAcceso: "Sin acceso", noEsAdmin: "Esta cuenta no es de administrador.", salir: "Salir",
+      volver: "← Volver", actualizar: "Actualizar", negocios: "Negocios", buscarNegocio: "Buscar negocio…",
+      fTodos: "Todos", fAtrasados: "Atrasados", fPronto: "Por vencer", fPausados: "Pausados", fSin: "Sin cobro",
+      reportes: "Reportes de errores", cargando: "Cargando…", version: "Versión", otroIdioma: "English",
+      inactivo: (m) => `La sesión se cerró por seguridad después de ${m} minutos sin uso.`,
+      actualizado: "Actualizado", sinPermiso: "Sin permiso: revisa que tu cuenta esté en admins y que publicaste las reglas.",
+      noCargo: "No se pudo cargar. Revisa tu internet.", errPausa: "No se pudo actualizar la fecha de pausa del negocio.",
+      eCorriente: "Al corriente", ePronto: "Vence pronto", eGracia: "En días de gracia", eSuspendido: "Suspendido por falta de pago",
+      ePausado: "Pausado a mano", eSin: "Sin cobro configurado",
+      tNegocios: "Negocios", tCorriente: "Al corriente", tPronto: "Por vencer (5 días)", tAtrasados: "Atrasados",
+      tPausados: "Pausados a mano", tCobrado: "Cobrado este mes", tPorCobrar: "Por cobrar", tEsperado: "Ingreso mensual esperado",
+      sinCuota: "Sin cuota", alMes: "/mes", vence: "Vence", debe: "Debe", aFavor: "A favor", sinDeuda: "Sin deuda",
+      ultimoPago: "Último pago", sinPagos: "Sin pagos", nadaFiltro: "No hay negocios con ese filtro.",
+      sinPagosReg: "Todavía no hay pagos registrados.", cubreHasta: "Cubre hasta", abonoParcial: "abono parcial, faltan",
+      aunDebia: "Aún debía", quedoCorriente: "Quedó al corriente",
+      hFecha: "Fecha", hMonto: "Monto", hMetodo: "Método", hCobertura: "Cobertura", borrar: "Borrar",
+      elige: "Elige un negocio de la lista para ver sus pagos.",
+      configuraPrimero: "Configura la cuota y el primer pago (abajo) para empezar a llevar sus cobros.",
+      rCuota: "Cuota", rPagado: "Pagado en total", rTocaba: "Le tocaba pagar a hoy", rSaldo: "Saldo", alCorriente: "Al corriente",
+      rProximo: "Próximo vencimiento", enDias: (d) => `en ${d} día${d === 1 ? "" : "s"}`, hoy: "hoy",
+      haceDias: (d) => `hace ${d} día${d === 1 ? "" : "s"}`, rPausaSola: "Se pausa solo el", nunca: "Nunca (pausa automática apagada)",
+      verMenu: "Ver su menú ↗", contacto: "Contacto", menuApagado: "Su menú está APAGADO", menuVisible: "Su menú está visible",
+      pausadoTu: "Lo pausaste a mano.", pausadoSolo: "Se apagó solo por falta de pago. Se prende al registrar el pago.",
+      puedenPedir: "Los clientes pueden pedir.", reactivar: "Reactivar", pausarMano: "Pausar a mano",
+      registrarPago: "Registrar pago", monto: "Monto ($)", fecha: "Fecha", metodo: "Método",
+      mTransferencia: "Transferencia", mEfectivo: "Efectivo", mOtro: "Otro",
+      notaOpc: "Nota (opcional)", notaPh: "Ej. pagó diciembre, mandó comprobante", historial: "Historial de pagos",
+      configurarCobro: "Configurar cobro", cuotaMensual: "Cuota mensual ($)", primerPago: "Primer pago", diasGracia: "Días de gracia",
+      autoPausa: "Pausar su menú solo si se pasa de los días de gracia", contactoDueno: "Contacto del dueño",
+      contactoPh: "Ej. Sra. María · 33 1234 5678", notas: "Notas", notasPh: "Ej. primer mes gratis", guardarCobro: "Guardar cobro",
+      eliminarTitulo: "Eliminar este negocio",
+      eliminarTexto: "Borra para siempre su menú, sus fotos, su cobro y sus pagos registrados. No se puede deshacer. Para confirmar, escribe su enlace:",
+      enlaceNegocio: "Enlace del negocio", eliminarBtn: "Eliminar para siempre", eliminando: "Eliminando…",
+      escribeExacto: (x) => `Escribe exactamente: ${x}`, eliminado: (x) => `${x} fue eliminado`,
+      noElimino: "No se pudo eliminar. Revisa que publicaste las reglas nuevas.",
+      seguro: "¿Seguro? Toca otra vez", pausadoMsg: (x) => `${x}: menú pausado`, reactivadoMsg: (x) => `${x}: menú reactivado`,
+      noCambio: "No se pudo cambiar. Revisa las reglas y tu acceso.", pagoBorrado: "Pago borrado", noBorroPago: "No se pudo borrar el pago.",
+      escribeMonto: "Escribe el monto.", fechaMala: "La fecha no es válida (no puede ser futura).",
+      pagoReg: (m) => `Pago de ${m} registrado`, pagoCubre: (f) => `Pago registrado. Cubre hasta ${f}.`,
+      noRegistro: "No se pudo registrar. Revisa tu internet y tu acceso.",
+      cuotaMal: "La cuota debe ser mayor a 0.", primerMal: "Elige la fecha del primer pago.", graciaMal: "Los días de gracia van de 0 a 60.",
+      cobroGuardado: "Cobro guardado", noGuardo: "No se pudo guardar. Revisa tu acceso.",
+      noReportes: "No se pudieron cargar los reportes.", sinReportes: "No hay reportes. Todo en orden.", sinNegocio: "Sin negocio",
+      estabaHaciendo: "Estaba haciendo", resuelto: "Marcar como resuelto", reporteResuelto: "Reporte resuelto", noBorroRep: "No se pudo borrar el reporte.",
+    },
+    en: {
+      titulo: "Control panel", soloAdmins: "Administrators only.", correo: "Email", clave: "Password",
+      entrar: "Log in", sinAcceso: "No access", noEsAdmin: "This account is not an administrator.", salir: "Log out",
+      volver: "← Back", actualizar: "Refresh", negocios: "Businesses", buscarNegocio: "Search business…",
+      fTodos: "All", fAtrasados: "Overdue", fPronto: "Due soon", fPausados: "Paused", fSin: "No billing",
+      reportes: "Bug reports", cargando: "Loading…", version: "Version", otroIdioma: "Español",
+      inactivo: (m) => `You were logged out for security after ${m} minutes of inactivity.`,
+      actualizado: "Refreshed", sinPermiso: "No permission: check that your account is in admins and that you published the rules.",
+      noCargo: "Couldn't load. Check your internet.", errPausa: "Couldn't update the business's pause date.",
+      eCorriente: "Up to date", ePronto: "Due soon", eGracia: "In grace period", eSuspendido: "Suspended for non-payment",
+      ePausado: "Paused manually", eSin: "No billing set up",
+      tNegocios: "Businesses", tCorriente: "Up to date", tPronto: "Due soon (5 days)", tAtrasados: "Overdue",
+      tPausados: "Paused manually", tCobrado: "Collected this month", tPorCobrar: "Outstanding", tEsperado: "Expected monthly income",
+      sinCuota: "No fee", alMes: "/mo", vence: "Due", debe: "Owes", aFavor: "Credit", sinDeuda: "No debt",
+      ultimoPago: "Last payment", sinPagos: "No payments", nadaFiltro: "No businesses match that filter.",
+      sinPagosReg: "No payments recorded yet.", cubreHasta: "Covers until", abonoParcial: "partial payment,",
+      aunDebia: "Still owed", quedoCorriente: "Brought up to date",
+      hFecha: "Date", hMonto: "Amount", hMetodo: "Method", hCobertura: "Coverage", borrar: "Delete",
+      elige: "Pick a business from the list to see its payments.",
+      configuraPrimero: "Set the fee and first payment date (below) to start tracking its payments.",
+      rCuota: "Fee", rPagado: "Paid in total", rTocaba: "Owed up to today", rSaldo: "Balance", alCorriente: "Up to date",
+      rProximo: "Next due date", enDias: (d) => `in ${d} day${d === 1 ? "" : "s"}`, hoy: "today",
+      haceDias: (d) => `${d} day${d === 1 ? "" : "s"} ago`, rPausaSola: "Pauses automatically on", nunca: "Never (auto-pause off)",
+      verMenu: "See their menu ↗", contacto: "Contact", menuApagado: "Their menu is OFF", menuVisible: "Their menu is visible",
+      pausadoTu: "You paused it manually.", pausadoSolo: "It turned off automatically for non-payment. It turns back on when you record the payment.",
+      puedenPedir: "Customers can order.", reactivar: "Reactivate", pausarMano: "Pause manually",
+      registrarPago: "Record payment", monto: "Amount ($)", fecha: "Date", metodo: "Method",
+      mTransferencia: "Bank transfer", mEfectivo: "Cash", mOtro: "Other",
+      notaOpc: "Note (optional)", notaPh: "E.g. paid December, sent receipt", historial: "Payment history",
+      configurarCobro: "Billing setup", cuotaMensual: "Monthly fee ($)", primerPago: "First payment", diasGracia: "Grace days",
+      autoPausa: "Pause their menu automatically after the grace days", contactoDueno: "Owner contact",
+      contactoPh: "E.g. Mrs. María · 33 1234 5678", notas: "Notes", notasPh: "E.g. first month free", guardarCobro: "Save billing",
+      eliminarTitulo: "Delete this business",
+      eliminarTexto: "Permanently deletes its menu, photos, billing and recorded payments. This can't be undone. To confirm, type its link:",
+      enlaceNegocio: "Business link", eliminarBtn: "Delete permanently", eliminando: "Deleting…",
+      escribeExacto: (x) => `Type exactly: ${x}`, eliminado: (x) => `${x} was deleted`,
+      noElimino: "Couldn't delete. Check that you published the new rules.",
+      seguro: "Sure? Tap again", pausadoMsg: (x) => `${x}: menu paused`, reactivadoMsg: (x) => `${x}: menu reactivated`,
+      noCambio: "Couldn't change it. Check the rules and your access.", pagoBorrado: "Payment deleted", noBorroPago: "Couldn't delete the payment.",
+      escribeMonto: "Enter the amount.", fechaMala: "Invalid date (it can't be in the future).",
+      pagoReg: (m) => `Payment of ${m} recorded`, pagoCubre: (f) => `Payment recorded. Covers until ${f}.`,
+      noRegistro: "Couldn't record it. Check your internet and your access.",
+      cuotaMal: "The fee must be greater than 0.", primerMal: "Pick the first payment date.", graciaMal: "Grace days go from 0 to 60.",
+      cobroGuardado: "Billing saved", noGuardo: "Couldn't save. Check your access.",
+      noReportes: "Couldn't load the reports.", sinReportes: "No reports. All good.", sinNegocio: "No business",
+      estabaHaciendo: "Was doing", resuelto: "Mark as resolved", reporteResuelto: "Report resolved", noBorroRep: "Couldn't delete the report.",
+    },
+  };
+  // Errores de inicio de sesión (vienen en español desde datos.js)
+  const AUTH_EN = {
+    "Correo o contraseña incorrectos.": "Wrong email or password.", "Ese correo no es válido.": "That email isn't valid.",
+    "Demasiados intentos. Espera unos minutos.": "Too many attempts. Wait a few minutes.",
+    "No hay internet. Revisa tu conexión.": "No internet. Check your connection.", "No se pudo entrar. Intenta otra vez.": "Couldn't log in. Try again.",
+  };
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  let idioma = "es";
+  try { if (localStorage.getItem("idioma-control") === "en") idioma = "en"; } catch (e) {}
+  const t = (k, ...x) => { const v = TXT[idioma][k] ?? TXT.es[k] ?? k; return typeof v === "function" ? v(...x) : v; };
+  const fecha = (iso) => {
+    if (idioma === "es" || !fechaValida(iso)) return fechaBonita(iso);
+    const [y, m, d] = iso.split("-").map(Number);
+    return `${MONTHS[m - 1]} ${d}, ${y}`;
+  };
+  const metodoTxt = (m) => (m === "Transferencia" ? t("mTransferencia") : m === "Efectivo" ? t("mEfectivo") : m === "Otro" ? t("mOtro") : m || "");
+  const authMsg = (m) => (idioma === "en" ? AUTH_EN[m] || m : m);
+
+  function aplicarIdioma() {
+    document.documentElement.lang = idioma;
+    document.title = t("titulo");
+    for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+    for (const el of document.querySelectorAll("[data-t-ph]")) { el.placeholder = t(el.dataset.tPh); el.setAttribute("aria-label", t(el.dataset.tPh)); }
+    $("idioma").textContent = t("otroIdioma");
+    $("version").textContent = t("version") + " " + VERSION;
+  }
+  $("idioma").addEventListener("click", () => {
+    idioma = idioma === "es" ? "en" : "es";
+    try { localStorage.setItem("idioma-control", idioma); } catch (e) {}
+    aplicarIdioma();
+    if (!$("panel").hidden) { pintar(); pintarReportes(); }
+  });
+  aplicarIdioma();
 
   // =================================================================
   //  ACCESO
@@ -42,7 +174,7 @@
     const r = await entrar($("correo").value.trim(), $("clave").value);
     $("loginBtn").disabled = false;
     $("clave").value = "";
-    if (!r.ok) { $("loginErr").textContent = r.error; return; }
+    if (!r.ok) { $("loginErr").textContent = authMsg(r.error); return; }
     $("loginErr").textContent = "";
     iniciar();
   });
@@ -56,7 +188,7 @@
   }
   $("salir").addEventListener("click", () => cerrar());
   $("denegadoSalir").addEventListener("click", () => cerrar());
-  $("recargar").addEventListener("click", () => cargarTodo().then(() => aviso("Actualizado")));
+  $("recargar").addEventListener("click", () => cargarTodo().then(() => aviso(t("actualizado"))));
 
   // Cerrar sesión sola si nadie la usa
   let ultimoMovimiento = Date.now();
@@ -64,7 +196,7 @@
     window.addEventListener(ev, () => { ultimoMovimiento = Date.now(); }, { passive: true });
   setInterval(() => {
     if (!$("panel").hidden && Date.now() - ultimoMovimiento > MINUTOS_INACTIVO * 60000)
-      cerrar(`La sesión se cerró por seguridad después de ${MINUTOS_INACTIVO} minutos sin uso.`);
+      cerrar(t("inactivo", MINUTOS_INACTIVO));
   }, 30000);
 
   // =================================================================
@@ -84,7 +216,7 @@
       pagos = sp.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0));
     } catch (e) {
       console.error(e);
-      aviso(e.code === "permission-denied" ? "Sin permiso: revisa que tu cuenta esté en admins y que publicaste las reglas." : "No se pudo cargar. Revisa tu internet.");
+      aviso(e.code === "permission-denied" ? t("sinPermiso") : t("noCargo"));
       return;
     }
     // Que la fecha de pausa automática de cada negocio esté al día
@@ -122,14 +254,14 @@
   }
 
   const ESTADOS = {
-    corriente:  ["Al corriente", "ok"],
-    pronto:     ["Vence pronto", "warn"],
-    gracia:     ["En días de gracia", "warn2"],
-    suspendido: ["Suspendido por falta de pago", "bad"],
-    pausado:    ["Pausado a mano", "bad"],
-    sin:        ["Sin cobro configurado", "muted"],
+    corriente:  ["eCorriente", "ok"],
+    pronto:     ["ePronto", "warn"],
+    gracia:     ["eGracia", "warn2"],
+    suspendido: ["eSuspendido", "bad"],
+    pausado:    ["ePausado", "bad"],
+    sin:        ["eSin", "muted"],
   };
-  const etiqueta = (e) => `<span class="badge-e ${ESTADOS[e][1]}">${ESTADOS[e][0]}</span>`;
+  const etiqueta = (e) => `<span class="badge-e ${ESTADOS[e][1]}">${esc(t(ESTADOS[e][0]))}</span>`;
 
   // Guarda en el negocio la fecha de vencimiento y la de pausa automática
   async function sincronizar(slug, silencioso) {
@@ -143,7 +275,7 @@
       Object.assign(n, quiere);
     } catch (err) {
       console.error(err);
-      if (!silencioso) aviso("No se pudo actualizar la fecha de pausa del negocio.");
+      if (!silencioso) aviso(t("errPausa"));
     }
   }
 
@@ -160,14 +292,14 @@
     const porCobrar = est.reduce((s, x) => s + (!x.e.sinConfig && x.e.saldo > 0 ? x.e.saldo : 0), 0);
     const esperadoMes = est.reduce((s, x) => s + (!x.e.sinConfig && x.e.estado !== "pausado" ? x.e.cuota : 0), 0);
     const tiles = [
-      ["Negocios", negocios.length, ""],
-      ["Al corriente", cuenta("corriente", "pronto"), "ok"],
-      ["Por vencer (5 días)", cuenta("pronto"), "warn"],
-      ["Atrasados", cuenta("gracia", "suspendido"), "bad"],
-      ["Pausados a mano", cuenta("pausado"), ""],
-      ["Cobrado este mes", dinero(cobradoMes), "ok"],
-      ["Por cobrar", dinero(porCobrar), porCobrar ? "bad" : ""],
-      ["Ingreso mensual esperado", dinero(esperadoMes), ""],
+      [t("tNegocios"), negocios.length, ""],
+      [t("tCorriente"), cuenta("corriente", "pronto"), "ok"],
+      [t("tPronto"), cuenta("pronto"), "warn"],
+      [t("tAtrasados"), cuenta("gracia", "suspendido"), "bad"],
+      [t("tPausados"), cuenta("pausado"), ""],
+      [t("tCobrado"), dinero(cobradoMes), "ok"],
+      [t("tPorCobrar"), dinero(porCobrar), porCobrar ? "bad" : ""],
+      [t("tEsperado"), dinero(esperadoMes), ""],
     ];
     $("tiles").innerHTML = tiles.map(([t, v, c]) => `<div class="tile ${c}"><span>${esc(t)}</span><b>${esc(v)}</b></div>`).join("");
   }
@@ -187,23 +319,23 @@
       .filter(({ n, e }) => pasaFiltro(e) && (!q || (n.nombre + " " + n.slug).toLowerCase().includes(q)));
     $("lista").innerHTML = filas.length ? filas.map(({ n, e }) => {
       const ultimo = e.ps.length ? e.ps[e.ps.length - 1] : null;
-      const saldoTxt = e.sinConfig ? "—" : e.saldo > 0 ? `Debe ${dinero(e.saldo)}` : e.saldo < 0 ? `A favor ${dinero(-e.saldo)}` : "Sin deuda";
+      const saldoTxt = e.sinConfig ? "—" : e.saldo > 0 ? `${t("debe")} ${dinero(e.saldo)}` : e.saldo < 0 ? `${t("aFavor")} ${dinero(-e.saldo)}` : t("sinDeuda");
       return `<button type="button" class="ctl-fila${elegido === n.slug ? " on" : ""}" data-slug="${esc(n.slug)}">
         <span class="nm">${esc(n.nombre)}</span>
         ${etiqueta(e.estado === "sin" && n.pausado ? "pausado" : e.estado)}
         <span class="ctl-datos">
-          <span>${e.sinConfig ? "Sin cuota" : `${dinero(e.cuota)}/mes`}</span>
-          <span>${e.sinConfig ? "" : `Vence ${fechaBonita(e.vence)}`}</span>
+          <span>${e.sinConfig ? t("sinCuota") : `${dinero(e.cuota)}${t("alMes")}`}</span>
+          <span>${e.sinConfig ? "" : `${t("vence")} ${fecha(e.vence)}`}</span>
           <span class="${!e.sinConfig && e.saldo > 0 ? "rojo" : ""}">${saldoTxt}</span>
-          <span>${ultimo ? `Último pago ${fechaBonita(ultimo.fecha)}` : "Sin pagos"}</span>
+          <span>${ultimo ? `${t("ultimoPago")} ${fecha(ultimo.fecha)}` : t("sinPagos")}</span>
         </span>
       </button>`;
-    }).join("") : `<p class="muted">No hay negocios con ese filtro.</p>`;
+    }).join("") : `<p class="muted">${t("nadaFiltro")}</p>`;
   }
 
   // Historial de pagos con lo que cubrió cada uno
   function historial(slug, e) {
-    if (!e.ps.length) return `<p class="muted">Todavía no hay pagos registrados.</p>`;
+    if (!e.ps.length) return `<p class="muted">${t("sinPagosReg")}</p>`;
     let acum = 0;
     const filas = e.ps.map((p) => {
       acum += Number(p.monto) || 0;
@@ -214,78 +346,88 @@
         const resto = acum % e.cuota;
         let tocaba = 0; while (tocaba < 600 && sumarMeses(c.primerPago, tocaba) <= p.fecha) tocaba++;
         const debiaDespues = tocaba * e.cuota - acum;
-        cobertura = `Cubre hasta ${fechaBonita(cubre)}${resto ? ` · abono parcial, faltan ${dinero(e.cuota - resto)}` : ""}
-          <span class="${debiaDespues > 0 ? "rojo" : "verde"}">${debiaDespues > 0 ? `Aún debía ${dinero(debiaDespues)}` : "Quedó al corriente"}</span>`;
+        cobertura = `${t("cubreHasta")} ${fecha(cubre)}${resto ? ` · ${t("abonoParcial")} ${idioma === "en" ? `${dinero(e.cuota - resto)} to go` : dinero(e.cuota - resto)}` : ""}
+          <span class="${debiaDespues > 0 ? "rojo" : "verde"}">${debiaDespues > 0 ? `${t("aunDebia")} ${dinero(debiaDespues)}` : t("quedoCorriente")}</span>`;
       }
       return `<tr>
-        <td data-l="Fecha">${esc(fechaBonita(p.fecha))}</td>
-        <td data-l="Monto" class="num">${esc(dinero(p.monto))}</td>
-        <td data-l="Método">${esc(p.metodo || "")}${p.nota ? `<small>${esc(p.nota)}</small>` : ""}</td>
-        <td data-l="Cobertura">${cobertura}</td>
-        <td><button type="button" class="del" data-borrar-pago="${esc(p.id)}">Borrar</button></td>
+        <td data-l="${t("hFecha")}">${esc(fecha(p.fecha))}</td>
+        <td data-l="${t("hMonto")}" class="num">${esc(dinero(p.monto))}</td>
+        <td data-l="${t("hMetodo")}">${esc(metodoTxt(p.metodo))}${p.nota ? `<small>${esc(p.nota)}</small>` : ""}</td>
+        <td data-l="${t("hCobertura")}">${cobertura}</td>
+        <td><button type="button" class="del" data-borrar-pago="${esc(p.id)}" data-texto="${t("borrar")}">${t("borrar")}</button></td>
       </tr>`;
     }).reverse().join("");
-    return `<div class="scroll"><table class="ctl-tabla stack"><thead><tr><th>Fecha</th><th>Monto</th><th>Método</th><th>Cobertura</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>`;
+    return `<div class="scroll"><table class="ctl-tabla stack"><thead><tr><th>${t("hFecha")}</th><th>${t("hMonto")}</th><th>${t("hMetodo")}</th><th>${t("hCobertura")}</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>`;
   }
 
   function pintarDetalle() {
     const n = negocios.find((x) => x.slug === elegido);
-    if (!n) { $("detalle").innerHTML = `<p class="muted">Elige un negocio de la lista para ver sus pagos.</p>`; return; }
+    if (!n) { $("detalle").innerHTML = `<p class="muted">${t("elige")}</p>`; return; }
     const e = estadoCuenta(n.slug);
     const c = cuentas[n.slug] || {};
     const hoy = hoyISO();
     const menuUrl = new URL("index.html?n=" + encodeURIComponent(n.slug), location.href).href;
 
-    const resumen = e.sinConfig ? `<p class="aviso">Configura la cuota y el primer pago (abajo) para empezar a llevar sus cobros.</p>` : `
+    const resumen = e.sinConfig ? `<p class="aviso">${t("configuraPrimero")}</p>` : `
       <div class="ctl-res">
-        <div><span>Cuota</span><b>${dinero(e.cuota)}/mes</b></div>
-        <div><span>Pagado en total</span><b>${dinero(e.pagado)}</b></div>
-        <div><span>Le tocaba pagar a hoy</span><b>${dinero(e.debido)}</b></div>
-        <div class="${e.saldo > 0 ? "rojo" : "verde"}"><span>Saldo</span><b>${e.saldo > 0 ? `Debe ${dinero(e.saldo)}` : e.saldo < 0 ? `A favor ${dinero(-e.saldo)}` : "Al corriente"}</b></div>
-        <div><span>Próximo vencimiento</span><b>${fechaBonita(e.vence)}</b><small>${e.dias > 0 ? `en ${e.dias} día${e.dias === 1 ? "" : "s"}` : e.dias === 0 ? "hoy" : `hace ${-e.dias} día${e.dias === -1 ? "" : "s"}`}</small></div>
-        <div><span>Se pausa solo el</span><b>${e.activoHasta ? fechaBonita(sumarDias(e.activoHasta, 1)) : "Nunca (pausa automática apagada)"}</b></div>
+        <div><span>${t("rCuota")}</span><b>${dinero(e.cuota)}${t("alMes")}</b></div>
+        <div><span>${t("rPagado")}</span><b>${dinero(e.pagado)}</b></div>
+        <div><span>${t("rTocaba")}</span><b>${dinero(e.debido)}</b></div>
+        <div class="${e.saldo > 0 ? "rojo" : "verde"}"><span>${t("rSaldo")}</span><b>${e.saldo > 0 ? `${t("debe")} ${dinero(e.saldo)}` : e.saldo < 0 ? `${t("aFavor")} ${dinero(-e.saldo)}` : t("alCorriente")}</b></div>
+        <div><span>${t("rProximo")}</span><b>${fecha(e.vence)}</b><small>${e.dias > 0 ? t("enDias", e.dias) : e.dias === 0 ? t("hoy") : t("haceDias", -e.dias)}</small></div>
+        <div><span>${t("rPausaSola")}</span><b>${e.activoHasta ? fecha(sumarDias(e.activoHasta, 1)) : t("nunca")}</b></div>
       </div>`;
 
     $("detalle").innerHTML = `
       <div class="card-head">
-        <div><h2>${esc(n.nombre)}</h2><a class="muted" href="${esc(menuUrl)}" target="_blank" rel="noopener">Ver su menú ↗</a></div>
+        <div><h2>${esc(n.nombre)}</h2><a class="muted" href="${esc(menuUrl)}" target="_blank" rel="noopener">${t("verMenu")}</a></div>
         ${etiqueta(e.estado === "sin" && n.pausado ? "pausado" : e.estado)}
       </div>
-      ${c.contacto ? `<p class="muted">Contacto: ${esc(c.contacto)}</p>` : ""}
+      ${c.contacto ? `<p class="muted">${t("contacto")}: ${esc(c.contacto)}</p>` : ""}
       ${resumen}
 
       <div class="ctl-pausa">
         <div>
-          <strong>${suspendido(n) ? "Su menú está APAGADO" : "Su menú está visible"}</strong>
-          <span class="muted">${n.pausado ? "Lo pausaste a mano." : suspendido(n) ? "Se apagó solo por falta de pago. Se prende al registrar el pago." : "Los clientes pueden pedir."}</span>
+          <strong>${suspendido(n) ? t("menuApagado") : t("menuVisible")}</strong>
+          <span class="muted">${n.pausado ? t("pausadoTu") : suspendido(n) ? t("pausadoSolo") : t("puedenPedir")}</span>
         </div>
-        <button type="button" class="${n.pausado ? "primary" : "ghost"}" id="btnPausa">${n.pausado ? "Reactivar" : "Pausar a mano"}</button>
+        <button type="button" class="${n.pausado ? "primary" : "ghost"}" id="btnPausa">${n.pausado ? t("reactivar") : t("pausarMano")}</button>
       </div>
 
-      <h3>Registrar pago</h3>
+      <h3>${t("registrarPago")}</h3>
       <form id="formPago" class="ctl-form" novalidate>
-        <label class="field">Monto ($) <input id="pMonto" type="number" min="1" step="1" inputmode="numeric" value="${esc(e.sinConfig ? "" : e.cuota)}"></label>
-        <label class="field">Fecha <input id="pFecha" type="date" value="${hoy}" max="${hoy}"></label>
-        <label class="field">Método <select id="pMetodo"><option>Transferencia</option><option>Efectivo</option><option>Otro</option></select></label>
-        <label class="field ctl-ancho">Nota (opcional) <input id="pNota" type="text" maxlength="200" placeholder="Ej. pagó diciembre, mandó comprobante"></label>
+        <label class="field">${t("monto")} <input id="pMonto" type="number" min="1" step="1" inputmode="numeric" value="${esc(e.sinConfig ? "" : e.cuota)}"></label>
+        <label class="field">${t("fecha")} <input id="pFecha" type="date" value="${hoy}" max="${hoy}"></label>
+        <label class="field">${t("metodo")} <select id="pMetodo"><option value="Transferencia">${t("mTransferencia")}</option><option value="Efectivo">${t("mEfectivo")}</option><option value="Otro">${t("mOtro")}</option></select></label>
+        <label class="field ctl-ancho">${t("notaOpc")} <input id="pNota" type="text" maxlength="200" placeholder="${t("notaPh")}"></label>
         <p class="err ctl-ancho" id="pErr" role="alert"></p>
-        <button class="primary acc" type="submit" id="pBtn">Registrar pago</button>
+        <button class="primary acc" type="submit" id="pBtn">${t("registrarPago")}</button>
       </form>
 
-      <h3>Historial de pagos</h3>
+      <h3>${t("historial")}</h3>
       ${historial(n.slug, e)}
 
-      <h3>Configurar cobro</h3>
+      <h3>${t("configurarCobro")}</h3>
       <form id="formCuenta" class="ctl-form" novalidate>
-        <label class="field">Cuota mensual ($) <input id="cCuota" type="number" min="1" step="1" inputmode="numeric" value="${esc(c.cuota ?? SERVICIO.plan.mensual ?? "")}"></label>
-        <label class="field">Primer pago <input id="cPrimer" type="date" value="${esc(c.primerPago || hoy)}"></label>
-        <label class="field">Días de gracia <input id="cGracia" type="number" min="0" max="60" step="1" inputmode="numeric" value="${esc(c.gracia ?? SERVICIO.plan.diasDeGracia ?? 5)}"></label>
-        <label class="switch ctl-ancho"><input type="checkbox" id="cAuto" ${c.autoPausa === false ? "" : "checked"}><span class="track"><span class="knob"></span></span> Pausar su menú solo si se pasa de los días de gracia</label>
-        <label class="field ctl-ancho">Contacto del dueño <input id="cContacto" type="text" maxlength="120" value="${esc(c.contacto || "")}" placeholder="Ej. Sra. María · 33 1234 5678"></label>
-        <label class="field ctl-ancho">Notas <input id="cNota" type="text" maxlength="300" value="${esc(c.nota || "")}" placeholder="Ej. primer mes gratis"></label>
+        <label class="field">${t("cuotaMensual")} <input id="cCuota" type="number" min="1" step="1" inputmode="numeric" value="${esc(c.cuota ?? SERVICIO.plan.mensual ?? "")}"></label>
+        <label class="field">${t("primerPago")} <input id="cPrimer" type="date" value="${esc(c.primerPago || hoy)}"></label>
+        <label class="field">${t("diasGracia")} <input id="cGracia" type="number" min="0" max="60" step="1" inputmode="numeric" value="${esc(c.gracia ?? SERVICIO.plan.diasDeGracia ?? 5)}"></label>
+        <label class="switch ctl-ancho"><input type="checkbox" id="cAuto" ${c.autoPausa === false ? "" : "checked"}><span class="track"><span class="knob"></span></span> ${t("autoPausa")}</label>
+        <label class="field ctl-ancho">${t("contactoDueno")} <input id="cContacto" type="text" maxlength="120" value="${esc(c.contacto || "")}" placeholder="${t("contactoPh")}"></label>
+        <label class="field ctl-ancho">${t("notas")} <input id="cNota" type="text" maxlength="300" value="${esc(c.nota || "")}" placeholder="${t("notasPh")}"></label>
         <p class="err ctl-ancho" id="cErr" role="alert"></p>
-        <button class="primary" type="submit">Guardar cobro</button>
-      </form>`;
+        <button class="primary" type="submit">${t("guardarCobro")}</button>
+      </form>
+
+      <div class="peligro">
+        <h3>${t("eliminarTitulo")}</h3>
+        <p class="muted">${t("eliminarTexto")} <b>${esc(n.slug)}</b></p>
+        <form id="formBorrar" class="ctl-form" novalidate>
+          <label class="field ctl-ancho">${t("enlaceNegocio")} <input id="bConfirma" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <p class="err ctl-ancho" id="bErr" role="alert"></p>
+          <button class="primary peligro-btn" type="submit" id="bBtn">${t("eliminarBtn")}</button>
+        </form>
+      </div>`;
   }
 
   // =================================================================
@@ -312,8 +454,8 @@
   function dobleToque(boton, clave) {
     if (confirmar.get(clave) > Date.now()) { confirmar.delete(clave); return true; }
     confirmar.set(clave, Date.now() + 4000);
-    boton.textContent = "¿Seguro? Toca otra vez";
-    setTimeout(() => { if (boton.isConnected) boton.textContent = boton.dataset.texto || "Borrar"; }, 4000);
+    boton.textContent = t("seguro");
+    setTimeout(() => { if (boton.isConnected) boton.textContent = boton.dataset.texto || t("borrar"); }, 4000);
     return false;
   }
 
@@ -327,8 +469,8 @@
         await db.collection("negocios").doc(n.slug).set({ pausado: nuevo }, { merge: true });
         n.pausado = nuevo;
         pintar();
-        aviso(nuevo ? `${n.nombre}: menú pausado` : `${n.nombre}: menú reactivado`);
-      } catch (err) { console.error(err); aviso("No se pudo cambiar. Revisa las reglas y tu acceso."); }
+        aviso(nuevo ? t("pausadoMsg", n.nombre) : t("reactivadoMsg", n.nombre));
+      } catch (err) { console.error(err); aviso(t("noCambio")); }
     }
 
     const borrar = e.target.closest("[data-borrar-pago]");
@@ -339,8 +481,8 @@
         pagos = pagos.filter((p) => p.id !== borrar.dataset.borrarPago);
         await sincronizar(n.slug);
         pintar();
-        aviso("Pago borrado");
-      } catch (err) { console.error(err); aviso("No se pudo borrar el pago."); }
+        aviso(t("pagoBorrado"));
+      } catch (err) { console.error(err); aviso(t("noBorroPago")); }
     }
   });
 
@@ -350,12 +492,12 @@
     if (!n) return;
 
     if (e.target.id === "formPago") {
-      const monto = Number($("pMonto").value), fecha = $("pFecha").value;
-      if (!(monto > 0)) { $("pErr").textContent = "Escribe el monto."; return; }
-      if (!fechaValida(fecha) || fecha > hoyISO()) { $("pErr").textContent = "La fecha no es válida (no puede ser futura)."; return; }
+      const monto = Number($("pMonto").value), fechaPago = $("pFecha").value;
+      if (!(monto > 0)) { $("pErr").textContent = t("escribeMonto"); return; }
+      if (!fechaValida(fechaPago) || fechaPago > hoyISO()) { $("pErr").textContent = t("fechaMala"); return; }
       $("pBtn").disabled = true;
       try {
-        const pago = { negocio: n.slug, monto, fecha, metodo: $("pMetodo").value, nota: $("pNota").value.trim().slice(0, 200),
+        const pago = { negocio: n.slug, monto, fecha: fechaPago, metodo: $("pMetodo").value, nota: $("pNota").value.trim().slice(0, 200),
           registrado: firebase.firestore.FieldValue.serverTimestamp(), por: auth.currentUser.uid };
         const ref = await db.collection("pagos").add(pago);
         pagos.push({ id: ref && ref.id ? ref.id : "nuevo-" + Date.now(), ...pago });
@@ -363,19 +505,49 @@
         await sincronizar(n.slug);
         pintar();
         const est = estadoCuenta(n.slug);
-        aviso(est.sinConfig ? `Pago de ${dinero(monto)} registrado` : `Pago registrado. Cubre hasta ${fechaBonita(est.vence)}.`);
+        aviso(est.sinConfig ? t("pagoReg", dinero(monto)) : t("pagoCubre", fecha(est.vence)));
       } catch (err) {
         console.error(err);
-        $("pErr").textContent = "No se pudo registrar. Revisa tu internet y tu acceso.";
+        $("pErr").textContent = t("noRegistro");
         $("pBtn").disabled = false;
       }
     }
 
+    if (e.target.id === "formBorrar") {
+      if ($("bConfirma").value.trim() !== n.slug) { $("bErr").textContent = t("escribeExacto", n.slug); return; }
+      $("bBtn").disabled = true;
+      $("bBtn").textContent = t("eliminando");
+      try {
+        const lote = db.batch();
+        const [fotos, susPagos] = await Promise.all([
+          db.collection("fotos").where("negocio", "==", n.slug).get(),
+          db.collection("pagos").where("negocio", "==", n.slug).get(),
+        ]);
+        fotos.forEach((d) => lote.delete(d.ref || db.collection("fotos").doc(d.id)));
+        susPagos.forEach((d) => lote.delete(d.ref || db.collection("pagos").doc(d.id)));
+        lote.delete(db.collection("cuentas").doc(n.slug));
+        lote.delete(db.collection("negocios").doc(n.slug));
+        await lote.commit();
+        negocios = negocios.filter((x) => x.slug !== n.slug);
+        pagos = pagos.filter((p) => p.negocio !== n.slug);
+        delete cuentas[n.slug];
+        elegido = null;
+        pintar();
+        aviso(t("eliminado", n.nombre));
+      } catch (err) {
+        console.error(err);
+        $("bErr").textContent = t("noElimino");
+        $("bBtn").disabled = false;
+        $("bBtn").textContent = t("eliminarBtn");
+      }
+      return;
+    }
+
     if (e.target.id === "formCuenta") {
       const cuota = Number($("cCuota").value), primerPago = $("cPrimer").value, gracia = Number($("cGracia").value);
-      if (!(cuota > 0)) { $("cErr").textContent = "La cuota debe ser mayor a 0."; return; }
-      if (!fechaValida(primerPago)) { $("cErr").textContent = "Elige la fecha del primer pago."; return; }
-      if (!(gracia >= 0 && gracia <= 60)) { $("cErr").textContent = "Los días de gracia van de 0 a 60."; return; }
+      if (!(cuota > 0)) { $("cErr").textContent = t("cuotaMal"); return; }
+      if (!fechaValida(primerPago)) { $("cErr").textContent = t("primerMal"); return; }
+      if (!(gracia >= 0 && gracia <= 60)) { $("cErr").textContent = t("graciaMal"); return; }
       const cuenta = { cuota, primerPago, gracia, autoPausa: $("cAuto").checked,
         contacto: $("cContacto").value.trim().slice(0, 120), nota: $("cNota").value.trim().slice(0, 300) };
       try {
@@ -383,8 +555,8 @@
         cuentas[n.slug] = cuenta;
         await sincronizar(n.slug);
         pintar();
-        aviso("Cobro guardado");
-      } catch (err) { console.error(err); $("cErr").textContent = "No se pudo guardar. Revisa tu acceso."; }
+        aviso(t("cobroGuardado"));
+      } catch (err) { console.error(err); $("cErr").textContent = t("noGuardo"); }
     }
   });
 
@@ -404,18 +576,18 @@
   }
 
   function pintarReportes() {
-    if (reportes === null) { $("reportes").innerHTML = `<p class="muted">No se pudieron cargar los reportes.</p>`; return; }
+    if (reportes === null) { $("reportes").innerHTML = `<p class="muted">${t("noReportes")}</p>`; return; }
     $("reportes").innerHTML = reportes.length ? reportes.map((r) => `
       <div class="ctl-rep">
         <div class="card-head">
-          <strong>${esc(r.negocio || "Sin negocio")} · ${esc(r.donde || "")}</strong>
-          <span class="muted">${r.cuando ? esc(fechaBonita(aISO(r.cuando))) : ""}</span>
+          <strong>${esc(r.negocio || t("sinNegocio"))} · ${esc(r.donde || "")}</strong>
+          <span class="muted">${r.cuando ? esc(fecha(aISO(r.cuando))) : ""}</span>
         </div>
         <p>${esc(r.texto)}</p>
-        ${r.pasos ? `<p class="muted">Estaba haciendo: ${esc(r.pasos)}</p>` : ""}
+        ${r.pasos ? `<p class="muted">${t("estabaHaciendo")}: ${esc(r.pasos)}</p>` : ""}
         <p class="muted">${esc(r.correo || "")} · ${esc(r.pantalla || "")}</p>
-        <button type="button" class="small-btn" data-resuelto="${esc(r.id)}" data-texto="Marcar como resuelto">Marcar como resuelto</button>
-      </div>`).join("") : `<p class="muted">No hay reportes. Todo en orden.</p>`;
+        <button type="button" class="small-btn" data-resuelto="${esc(r.id)}" data-texto="${t("resuelto")}">${t("resuelto")}</button>
+      </div>`).join("") : `<p class="muted">${t("sinReportes")}</p>`;
   }
 
   $("reportes").addEventListener("click", async (e) => {
@@ -425,8 +597,8 @@
       await db.collection("reportes").doc(b.dataset.resuelto).delete();
       reportes = reportes.filter((r) => r.id !== b.dataset.resuelto);
       pintarReportes();
-      aviso("Reporte resuelto");
-    } catch (err) { console.error(err); aviso("No se pudo borrar el reporte."); }
+      aviso(t("reporteResuelto"));
+    } catch (err) { console.error(err); aviso(t("noBorroRep")); }
   });
 
   // ---------- Avisos ----------

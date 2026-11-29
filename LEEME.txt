@@ -111,3 +111,19 @@ Don't set up billing for your own test business, or it will pause too.
 Owners choose "Aparecer en el directorio" in their panel and fill in
 "Tipo de comida" and "Zona". Paused businesses disappear automatically.
 Link to share: .../tiendas.html
+
+
+11) DELETE A BUSINESS (in control.html)
+---------------------------------------
+Pick it -> scroll to "Eliminar este negocio" -> type its link exactly -> Eliminar.
+This deletes its menu, photos, billing and payments. It can't be undone.
+The owner's LOGIN still exists: remove it in Firebase -> Authentication ->
+Users -> the 3 dots next to their email -> Delete account.
+
+
+12) AUTOMATIC DRAWINGS
+----------------------
+New dishes use "Automático": the drawing is picked from the name
+(taco, pizza, hamburguesa, torta, pozole/sopa, ensalada, papas, elote,
+nachos/totopos, café, agua/refresco, pastel, postre, combo...).
+You can still choose one by hand, and a real photo always replaces it.

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129-1600">
+<link rel="stylesheet" href="styles.css?v=20261129-1630">
 </head>
 <body class="admin-body">
 
@@ -27,7 +27,7 @@
     <button class="primary big-btn" id="loginBtn" type="submit">Entrar</button>
     <button class="clear" id="olvide" type="button" style="justify-self:start;padding:0">Olvidé mi contraseña</button>
     <p class="demo-hint" id="demoHint" hidden>Modo demo: cualquier correo, contraseña 1234.</p>
-    <a class="back" href="index.html">← Volver al menú</a>
+    <a class="back" href="index.html" data-volver="index.html">← Volver al menú</a>
   </form>
 </section>
 
@@ -46,6 +46,7 @@
     <p id="crearErr" class="err" role="alert"></p>
     <button class="primary big-btn" id="crearBtn" type="submit">Crear mi negocio</button>
     <button class="clear" id="crearSalir" type="button" style="justify-self:start;padding:0">Salir</button>
+    <a class="back" href="index.html" data-volver="index.html">← Volver</a>
   </form>
 </section>
 
@@ -54,7 +55,7 @@
   <header class="admin-top">
     <h1 id="panelTitle">Mi negocio</h1>
     <nav>
-      <a href="index.html" id="verMenu" target="_blank" rel="noopener">Ver mi menú</a>
+      <a href="index.html" id="verMenu">← Mi menú</a>
       <a href="ayuda.html">Pagos y ayuda</a>
       <a href="ayuda.html#reportar">Reportar un error</a>
       <button id="logout" type="button">Salir</button>
@@ -196,8 +197,7 @@
           <label class="field">Precio ($) <input id="a-precio" type="number" min="0" step="1" inputmode="numeric" placeholder="25"></label>
           <label class="field">Dibujo (si no hay foto)
             <select id="a-tipo">
-              <option value="plato">Plato</option><option value="vaso">Bebida</option>
-              <option value="postre">Postre</option><option value="caja">Para llevar</option>
+
             </select>
           </label>
         </div>
@@ -250,11 +250,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261129-1600"></script>
-<script src="menu.js?v=20261129-1600"></script>
-<script src="comun.js?v=20261129-1600"></script>
+<script src="firebase-config.js?v=20261129-1630"></script>
+<script src="menu.js?v=20261129-1630"></script>
+<script src="comun.js?v=20261129-1630"></script>
 <!-- Para probar sin internet, cambia datos.js por datos-demo.js -->
-<script src="datos.js?v=20261129-1600"></script>
-<script src="admin.js?v=20261129-1600"></script>
+<script src="datos.js?v=20261129-1630"></script>
+<script src="admin.js?v=20261129-1630"></script>
 </body>
 </html>

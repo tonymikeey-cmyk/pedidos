@@ -104,6 +104,7 @@
     guardado = await cargarDatos(negocioSlug);
     borrador = structuredClone(guardado);
     $("verMenu").href = enlaceDelMenu();
+    $("verMenu").dataset.volver = enlaceDelMenu();
     $("pausa").hidden = !suspendido(guardado);
     // Aviso de pago próximo (lo llena el administrador desde el panel de control)
     const v = guardado.vence, dias = fechaValida(v) ? diasEntre(hoyISO(), v) : null;
@@ -339,6 +340,8 @@
 
   // Dibujos para cualquier negocio (el tamal solo aparece si el platillo ya lo usa)
   const tiposPara = (p) => (p.tipo === "tamal" ? [["tamal", "Tamal"], ...TIPOS_DIBUJO] : TIPOS_DIBUJO);
+  // Opciones del dibujo en "Agregar platillo" (Automático primero)
+  $("a-tipo").innerHTML = TIPOS_DIBUJO.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("");
 
   // ¿Algún grupo de este platillo depende de lo que se elija en el grupo gi?
   const controla = (p, gi) => p.opciones.some((g) => g.tipo === "varias" && g.limite === "segun" && g.ref === gi);
@@ -471,6 +474,11 @@
       p.precio = el.value === "" ? NaN : Number(el.value);
     } else if (el.dataset.f) {
       p[el.dataset.f] = el.value;
+      // Si el dibujo es automático, cambia en vivo mientras escribes el nombre
+      if (el.dataset.f === "nombre" && !p.foto && (!p.tipo || p.tipo === "auto")) {
+        const fila = el.closest(".arow"), vieja = fila && fila.querySelector(".athumb");
+        if (vieja) vieja.outerHTML = miniatura(p, "athumb");
+      }
       if (el.dataset.f === "tipo") { pintarMenu(); }
     } else return;
     marcar(true);

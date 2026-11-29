@@ -8,58 +8,62 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129-1600">
+<link rel="stylesheet" href="styles.css?v=20261129-1640">
 </head>
 <body class="admin-body ctl-body">
+
+<!-- Cambiar idioma (solo en este panel) -->
+<button class="lang-btn" id="idioma" type="button">English</button>
 
 <!-- ================= ENTRAR ================= -->
 <section id="login" class="login ctl-login" hidden>
   <form id="loginForm" class="login-card" novalidate>
-    <h1>Panel de control</h1>
-    <p>Acceso solo para administradores.</p>
-    <label class="field">Correo <input id="correo" type="email" autocomplete="username" inputmode="email"></label>
-    <label class="field">Contraseña <input id="clave" type="password" autocomplete="current-password"></label>
+    <h1 data-t="titulo">Panel de control</h1>
+    <p data-t="soloAdmins">Acceso solo para administradores.</p>
+    <label class="field"><span data-t="correo">Correo</span> <input id="correo" type="email" autocomplete="username" inputmode="email"></label>
+    <label class="field"><span data-t="clave">Contraseña</span> <input id="clave" type="password" autocomplete="current-password"></label>
     <p id="loginErr" class="err" role="alert"></p>
-    <button class="primary big-btn" id="loginBtn" type="submit">Entrar</button>
+    <button class="primary big-btn" id="loginBtn" type="submit" data-t="entrar">Entrar</button>
   </form>
 </section>
 
 <!-- ================= SIN PERMISO ================= -->
 <section id="denegado" class="login ctl-login" hidden>
   <div class="login-card">
-    <h1>Sin acceso</h1>
-    <p>Esta cuenta no es de administrador.</p>
-    <button class="primary big-btn" id="denegadoSalir" type="button">Salir</button>
+    <h1 data-t="sinAcceso">Sin acceso</h1>
+    <p data-t="noEsAdmin">Esta cuenta no es de administrador.</p>
+    <button class="primary big-btn" id="denegadoSalir" type="button" data-t="salir">Salir</button>
   </div>
 </section>
 
 <!-- ================= PANEL ================= -->
 <div id="panel" hidden>
   <header class="admin-top ctl-top">
-    <h1>Panel de control</h1>
+    <h1 data-t="titulo">Panel de control</h1>
     <nav>
-      <button id="recargar" type="button">Actualizar</button>
-      <button id="salir" type="button">Salir</button>
+      <a href="tiendas.html" data-volver="tiendas.html" data-t="volver">← Volver</a>
+      <button id="recargar" type="button" data-t="actualizar">Actualizar</button>
+      <button id="salir" type="button" data-t="salir">Salir</button>
     </nav>
   </header>
 
   <main class="ctl">
     <!-- Resumen -->
-    <section class="ctl-tiles" id="tiles" aria-label="Resumen"></section>
+    <section class="ctl-tiles" id="tiles"></section>
 
     <div class="ctl-grid">
       <!-- Lista de negocios -->
       <section class="card">
         <div class="card-head">
-          <h2>Negocios</h2>
-          <input id="buscar" class="ctl-buscar" type="search" placeholder="Buscar negocio…" aria-label="Buscar negocio">
+          <h2 data-t="negocios">Negocios</h2>
+          <input id="buscar" class="ctl-buscar" type="search" data-t-ph="buscarNegocio" placeholder="Buscar negocio…">
         </div>
         <div class="ctl-filtros" id="filtros">
-          <button type="button" data-f="todos" class="on">Todos</button>
-          <button type="button" data-f="atrasados">Atrasados</button>
-          <button type="button" data-f="pronto">Por vencer</button>
-          <button type="button" data-f="pausados">Pausados</button>
-          <button type="button" data-f="sin">Sin cobro</button>
+          <button type="button" data-f="todos" class="on" data-t="fTodos">Todos</button>
+          <button type="button" data-f="atrasados" data-t="fAtrasados">Atrasados</button>
+          <button type="button" data-f="pronto" data-t="fPronto">Por vencer</button>
+          <button type="button" data-f="pausados" data-t="fPausados">Pausados</button>
+          <button type="button" data-f="sin" data-t="fSin">Sin cobro</button>
         </div>
         <div class="ctl-lista" id="lista"></div>
       </section>
@@ -72,7 +76,7 @@
 
     <!-- Reportes de errores -->
     <section class="card" id="reportes-card">
-      <h2>Reportes de errores</h2>
+      <h2 data-t="reportes">Reportes de errores</h2>
       <div id="reportes"><p class="muted">Cargando…</p></div>
     </section>
 
@@ -85,11 +89,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261129-1600"></script>
-<script src="menu.js?v=20261129-1600"></script>
-<script src="comun.js?v=20261129-1600"></script>
-<script src="servicio.js?v=20261129-1600"></script>
-<script src="datos.js?v=20261129-1600"></script>
-<script src="control.js?v=20261129-1600"></script>
+<script src="firebase-config.js?v=20261129-1640"></script>
+<script src="menu.js?v=20261129-1640"></script>
+<script src="comun.js?v=20261129-1640"></script>
+<script src="servicio.js?v=20261129-1640"></script>
+<script src="datos.js?v=20261129-1640"></script>
+<script src="control.js?v=20261129-1640"></script>
 </body>
 </html>
