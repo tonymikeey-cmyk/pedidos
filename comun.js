@@ -2,6 +2,9 @@
 //  comun.js — HERRAMIENTAS QUE USAN LAS DOS PÁGINAS (menú y panel)
 // =====================================================================
 
+// Versión del código: cámbiala en cada actualización (y el ?v= en los .html) para saber cuál está en línea
+const VERSION = "29 nov 2026 · 15:00";
+
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
@@ -11,7 +14,7 @@ const esDelDia = (p) => Array.isArray(p.dias) && p.dias.length > 0 && p.dias.len
 const disponibleHoy = (p, fecha = new Date()) => !esDelDia(p) || p.dias.includes(fecha.getDay());
 const diaPlural = (d) => (d === 6 ? "sábados" : d === 0 ? "domingos" : DIAS[d].toLowerCase());
 function textoDias(p) {
-  const d = [1, 2, 3, 4, 5, 6, 0].filter((x) => p.dias.includes(x)); // de lunes a domingo
+  const d = [1, 2, 3, 4, 5, 6, 0].filter((x) => (p.dias || []).includes(x)); // de lunes a domingo
   if (d.length === 1) return "Solo los " + diaPlural(d[0]);
   const cortos = d.map((x) => DIAS_CORTOS[x]);
   return "Solo " + cortos.slice(0, -1).join(", ") + " y " + cortos[cortos.length - 1];

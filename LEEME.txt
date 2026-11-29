@@ -67,3 +67,13 @@ If the owner sent it by WhatsApp, it arrives on your phone instead.
 6) CHANGE YOUR PRICE, NUMBER OR PAYMENT DETAILS
 -----------------------------------------------
 Edit servicio.js and upload it to GitHub again.
+
+
+7) WHEN YOU UPDATE FILES (so browsers don't keep the old version)
+-----------------------------------------------------------------
+Every .html file loads the others with "?v=..." at the end, for example
+   app.js?v=20261129-1500
+When I send you new files, the .html files come with a new number.
+Upload ALL the files I send (including the .html ones).
+The owner panel shows "Versión ..." at the bottom, so you can check which
+version is online. GitHub can still take a few minutes to publish.

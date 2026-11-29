@@ -32,9 +32,9 @@ const NEGOCIO = {
   // Cómo se ve la página
   marca: {
     porDefecto: true,       // true = colores originales (y modo oscuro automático)
-    principal: "#f4c542",   // la franja de arriba
-    acento: "#b82d17",      // precios y botones
-    fondo: "#ffffff",       // fondo de la página
+    principal: "#dcc07a",   // la franja de arriba
+    acento: "#9c3b26",      // precios y botones
+    fondo: "#f2eee7",       // fondo de la página
     logo: "",               // imagen (la sube el dueño)
     patron: "",             // imagen que se repite en el fondo
     patronTam: 120,         // tamaño del patrón en px

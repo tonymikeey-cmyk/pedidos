@@ -9,7 +9,7 @@
   const COLORES = ["#6f9e34", "#b8321e", "#e8839f", "#f2c230", "#5a2a1a", "#4f7a2a"];
   // Cada estilo cambia colores Y la letra de los títulos, para que se sientan distintos
   const ESTILOS = [
-    { nombre: "Maíz",       porDefecto: true,  principal: "#f4c542", acento: "#b82d17", fondo: "#ffffff", fuente: "baloo",    tira: true },
+    { nombre: "Maíz",       porDefecto: true,  principal: "#dcc07a", acento: "#9c3b26", fondo: "#f2eee7", fuente: "baloo",    tira: true },
     { nombre: "Taquería",   porDefecto: false, principal: "#1b4332", acento: "#d62828", fondo: "#fffdf7", fuente: "bebas",    tira: false },
     { nombre: "Mariscos",   porDefecto: false, principal: "#0b3c5d", acento: "#d9480f", fondo: "#f5fafc", fuente: "poppins",  tira: false },
     { nombre: "Pastelería", porDefecto: false, principal: "#f9d5dd", acento: "#9d174d", fondo: "#fffafb", fuente: "pacifico", tira: false },
@@ -31,6 +31,7 @@
   const marca = () => borrador.negocio.marca;
 
   // ---------- Entrar / salir ----------
+  $("version").textContent = "Versión " + VERSION;
   $("demoHint").hidden = !MODO_DEMO;
   $("demoNote").hidden = !MODO_DEMO;
   $("reset").hidden = !MODO_DEMO;
@@ -386,7 +387,7 @@
         <label class="field desc">Descripción <input data-i="${i}" data-f="desc" value="${esc(p.desc)}"></label>
         <div class="dias">
           <span>Disponible:</span>
-          ${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" class="dia-btn${p.dias.includes(d) ? " on" : ""}" data-act="dia" data-i="${i}" data-d="${d}" aria-pressed="${p.dias.includes(d)}">${DIAS_CORTOS[d]}</button>`).join("")}
+          ${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" class="dia-btn${(p.dias || []).includes(d) ? " on" : ""}" data-act="dia" data-i="${i}" data-d="${d}" aria-pressed="${(p.dias || []).includes(d)}">${DIAS_CORTOS[d]}</button>`).join("")}
           <small>${esDelDia(p) ? esc(textoDias(p)) + " (promoción del día)" : "Todos los días"}</small>
         </div>
         ${p.foto ? "" : `<label class="field">Dibujo (si no hay foto)
@@ -488,6 +489,7 @@
 
     if (act === "dia") {
       const d = Number(b.dataset.d);
+      p.dias = p.dias || [];
       p.dias = p.dias.includes(d) ? p.dias.filter((x) => x !== d) : [...p.dias, d];
       if (p.dias.length === 7) p.dias = []; // los 7 días = todos los días
       mensaje = esDelDia(p) ? `"${p.nombre}": ${textoDias(p).toLowerCase()}.` : `"${p.nombre}" aparece todos los días.`;
@@ -561,7 +563,7 @@
     borrador.menu.push({
       id, cat, nombre, desc: $("a-desc").value.trim(), precio,
       tipo: $("a-tipo").value, color: COLORES[borrador.menu.length % COLORES.length],
-      agotado: false, foto: "", opciones: [],
+      agotado: false, foto: "", opciones: [], dias: [],
     });
     $("addErr").textContent = "";
     for (const f of ["a-nombre", "a-desc", "a-precio"]) $(f).value = ""; // la categoría se queda
