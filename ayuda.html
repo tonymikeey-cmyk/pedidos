@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagos y ayuda</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="admin-body">
+
+<header class="admin-top">
+  <h1>Pagos y ayuda</h1>
+  <nav><a href="admin.html">← Volver a mi panel</a></nav>
+</header>
+<nav class="admin-nav" aria-label="Secciones">
+  <a href="#pagos">Tu plan y pagos</a>
+  <a href="#contacto">Preguntas y comentarios</a>
+  <a href="#reportar">Reportar un error</a>
+</nav>
+
+<main class="admin ayuda">
+
+  <!-- ---------- Plan y pagos ---------- -->
+  <section class="card" id="pagos">
+    <div class="card-head">
+      <h2>Tu plan</h2>
+      <span class="muted" id="servicioNombre"></span>
+    </div>
+    <div class="plan">
+      <div class="precio">
+        <p class="precio-num" id="precioNum"></p>
+        <p class="muted" id="precioExtra"></p>
+      </div>
+      <div>
+        <h3>Qué incluye</h3>
+        <ul class="incluye" id="incluye"></ul>
+      </div>
+    </div>
+
+    <h3>Cómo pagar</h3>
+    <div class="formas" id="formas"></div>
+    <p class="datos-pago" id="datosPago"></p>
+
+    <h3>Cuándo pagar y qué pasa si te atrasas</h3>
+    <ol class="linea" id="linea"></ol>
+    <p class="muted" id="politica"></p>
+
+    <a class="primary acc wa-btn" id="yaPague" href="#" target="_blank" rel="noopener" hidden>Avisar que ya pagué</a>
+  </section>
+
+  <!-- ---------- Contacto ---------- -->
+  <section class="card" id="contacto">
+    <h2>Preguntas y comentarios</h2>
+    <p>¿Tienes una duda, una idea para mejorar tu menú o algo no te gusta? Escríbeme, te contesto por WhatsApp.</p>
+    <div class="contacto-fila" id="contactoFila"></div>
+  </section>
+
+  <!-- ---------- Reportar error ---------- -->
+  <section class="card" id="reportar">
+    <h2>Reportar un error</h2>
+    <p class="muted">Si algo no funcionó como esperabas, cuéntame qué pasó. Entre más detalle, más rápido lo arreglo.</p>
+    <form id="reporteForm" class="form" novalidate>
+      <label class="field">¿Dónde pasó?
+        <select id="rDonde">
+          <option>El menú de mis clientes</option>
+          <option>Mi panel</option>
+          <option>Pagos y ayuda</option>
+          <option>Otro</option>
+        </select>
+      </label>
+      <label class="field">¿Qué pasó?
+        <textarea id="rTexto" rows="3" maxlength="2000" placeholder="Ej. Subí una foto y no aparece en el menú"></textarea>
+      </label>
+      <label class="field">¿Qué estabas haciendo? (opcional)
+        <textarea id="rPasos" rows="2" maxlength="2000" placeholder="Ej. Entré desde mi celular, toqué Subir foto y elegí una de la galería"></textarea>
+      </label>
+      <p class="muted" id="rNota"></p>
+      <p class="err" id="rMsg" role="alert"></p>
+      <div class="qr-btns">
+        <button class="primary" id="rEnviar" type="submit">Enviar reporte</button>
+        <a class="ghost" id="rWhats" href="#" target="_blank" rel="noopener" hidden>Mandarlo por WhatsApp</a>
+      </div>
+    </form>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="menu.js"></script>
+<script src="comun.js"></script>
+<script src="servicio.js"></script>
+<script src="datos.js"></script>
+<script src="ayuda.js"></script>
+</body>
+</html>

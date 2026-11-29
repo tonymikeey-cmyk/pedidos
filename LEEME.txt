@@ -1,0 +1,69 @@
+MENÚ POR WHATSAPP — HOW TO USE THIS FOLDER
+==========================================
+
+WHAT EACH FILE IS
+-----------------
+index.html ........ The menu customers see (link: index.html?n=business-link)
+admin.html ........ The owner's panel (login, menu, photos, colors, hours, QR)
+ayuda.html ........ "Pagos y ayuda": your plan, how to pay, contact, report a bug
+demo.html ......... Sales page to show new clients
+styles.css ........ How everything looks
+app.js ............ Logic of the customer menu
+admin.js .......... Logic of the owner panel
+ayuda.js .......... Logic of the help page
+comun.js .......... Shared tools (prices, hours, colors, drawings, photos)
+menu.js ........... The example menu (Tamales Doña Lupe), used by demo.html
+servicio.js ....... YOUR info: number, price, payment details  <- edit here
+firebase-config.js  Connection to your Firebase project
+datos.js .......... Real version: saves to Firebase
+datos-demo.js ..... Test version without internet (not used online)
+firestore.rules ... Security rules (paste them in Firebase, not GitHub)
+
+
+1) PUT IT ON GITHUB
+-------------------
+Open your repository, go INSIDE the "pedidos-whatsapp" folder,
+Add file -> Upload files, drag in every file except firestore.rules
+(uploading it too doesn't hurt), then "Commit changes".
+Wait 1-2 minutes and reload with a fresh refresh.
+
+Your links:
+  Demo for clients:  https://tonymikeey-cmyk.github.io/pedidos/pedidos-whatsapp/demo.html
+  Owner panel:       https://tonymikeey-cmyk.github.io/pedidos/pedidos-whatsapp/admin.html
+  Your test menu:    https://tonymikeey-cmyk.github.io/pedidos/pedidos-whatsapp/index.html?n=totos-tacos
+
+
+2) PUT THE RULES IN FIRESTORE
+-----------------------------
+Firebase -> Firestore Database -> "Rules" tab -> delete everything ->
+paste ALL of firestore.rules -> Publish.
+Do this every time firestore.rules changes.
+
+
+3) NEW CLIENT
+-------------
+a. Firebase -> Authentication -> Users -> Add user (the owner's email + a password).
+b. Give them the panel link and their email/password.
+c. The first time they log in, they see "Crea tu negocio" and choose their link.
+d. Their menu will be at  index.html?n=THEIR-LINK
+
+
+4) PAUSE A CLIENT WHO HASN'T PAID
+---------------------------------
+Firebase -> Firestore Database -> negocios -> their business ->
+"Add field": name  pausado , type  boolean , value  true .
+Customers see "Este menú no está disponible por ahora" and can't order.
+The owner sees a red banner in their panel. Only you can change this.
+To reactivate: change pausado to false.
+
+
+5) BUG REPORTS
+--------------
+Firebase -> Firestore Database -> "reportes" collection.
+Each report says which business, what happened, and from which device.
+If the owner sent it by WhatsApp, it arrives on your phone instead.
+
+
+6) CHANGE YOUR PRICE, NUMBER OR PAYMENT DETAILS
+-----------------------------------------------
+Edit servicio.js and upload it to GitHub again.

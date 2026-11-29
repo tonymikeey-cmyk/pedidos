@@ -1,0 +1,58 @@
+rules_version = '2';
+
+// REGLAS DE SEGURIDAD — pégalas en Firebase: Firestore Database → pestaña "Reglas" → Publicar.
+// Resumen:
+//   - Cualquiera puede LEER menús y fotos (los clientes no tienen cuenta).
+//   - Solo los dueños de un negocio pueden CAMBIARLO, y nadie puede quitarse ni agregarse dueños.
+//   - Una persona con cuenta puede CREAR un negocio nuevo a su nombre.
+//   - Borrar negocios y pausarlos (campo "pausado") solo se puede desde la consola de Firebase.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function esDueno(slug) {
+      return request.auth != null
+        && request.auth.uid in get(/databases/$(database)/documents/negocios/$(slug)).data.duenos;
+    }
+
+    match /negocios/{slug} {
+      allow read: if true;
+
+      allow create: if request.auth != null
+        && slug.matches('^[a-z0-9-]{3,40}$')
+        && request.resource.data.duenos == [request.auth.uid]
+        && request.resource.data.get('pausado', false) == false;
+
+      // El dueño puede cambiar su menú, pero NO sus dueños ni el campo "pausado"
+      // (ese solo lo cambias tú desde la consola de Firebase).
+      allow update: if request.auth != null
+        && request.auth.uid in resource.data.duenos
+        && request.resource.data.duenos == resource.data.duenos
+        && request.resource.data.get('pausado', false) == resource.data.get('pausado', false);
+
+      allow delete: if false;
+    }
+
+    match /fotos/{fotoId} {
+      allow read: if true;
+
+      allow create, update: if request.resource.data.negocio is string
+        && esDueno(request.resource.data.negocio)
+        && fotoId == request.resource.data.negocio + '__' + request.resource.data.item
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 500000;
+
+      allow delete: if esDueno(resource.data.negocio);
+    }
+
+    // Reportes de errores: los dueños con cuenta pueden mandarlos; solo tú los lees en la consola.
+    match /reportes/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() > 0
+        && request.resource.data.texto.size() <= 2000;
+      allow read, update, delete: if false;
+    }
+  }
+}

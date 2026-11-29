@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del dueño</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="admin-body">
+
+<!-- ================= ENTRAR ================= -->
+<section id="login" class="login">
+  <form id="loginForm" class="login-card" novalidate>
+    <h1>Panel del dueño</h1>
+    <p>Entra con el correo y la contraseña de tu negocio.</p>
+    <label class="field">Correo
+      <input id="correo" type="email" autocomplete="username" inputmode="email">
+    </label>
+    <label class="field">Contraseña
+      <input id="clave" type="password" autocomplete="current-password">
+    </label>
+    <p id="loginErr" class="err" role="alert"></p>
+    <button class="primary big-btn" id="loginBtn" type="submit">Entrar</button>
+    <button class="clear" id="olvide" type="button" style="justify-self:start;padding:0">Olvidé mi contraseña</button>
+    <p class="demo-hint" id="demoHint" hidden>Modo demo: cualquier correo, contraseña 1234.</p>
+    <a class="back" href="index.html">← Volver al menú</a>
+  </form>
+</section>
+
+<!-- ================= CREAR NEGOCIO (primera vez) ================= -->
+<section id="crear" class="login" hidden>
+  <form id="crearForm" class="login-card" novalidate>
+    <h1>Crea tu negocio</h1>
+    <p>Tu cuenta todavía no tiene un negocio. Dale un nombre y elige su enlace.</p>
+    <label class="field">Nombre del negocio
+      <input id="crearNombre" type="text" placeholder="Ej. Taquería Don Pepe">
+    </label>
+    <label class="field">Enlace (solo letras, números y guiones)
+      <input id="crearSlug" type="text" placeholder="taqueria-don-pepe" autocapitalize="off">
+    </label>
+    <p class="muted" id="crearVista"></p>
+    <p id="crearErr" class="err" role="alert"></p>
+    <button class="primary big-btn" id="crearBtn" type="submit">Crear mi negocio</button>
+    <button class="clear" id="crearSalir" type="button" style="justify-self:start;padding:0">Salir</button>
+  </form>
+</section>
+
+<!-- ================= PANEL ================= -->
+<div id="panel" hidden>
+  <header class="admin-top">
+    <h1 id="panelTitle">Mi negocio</h1>
+    <nav>
+      <a href="index.html" id="verMenu" target="_blank" rel="noopener">Ver mi menú</a>
+      <a href="ayuda.html">Pagos y ayuda</a>
+      <a href="ayuda.html#reportar">Reportar un error</a>
+      <button id="logout" type="button">Salir</button>
+    </nav>
+  </header>
+  <nav class="admin-nav" aria-label="Secciones del panel">
+    <a href="#estado-card">Abierto y horario</a>
+    <a href="#datos-card">Datos</a>
+    <a href="#apariencia-card">Apariencia</a>
+    <a href="#menu-card">Menú</a>
+    <a href="#qr-card">Código QR</a>
+  </nav>
+
+  <main class="admin">
+    <div class="pausa" id="pausa" hidden>
+      <strong>Tu menú está pausado</strong>
+      <span>Tus clientes no pueden ver tu menú ni hacer pedidos. Puedes seguir editándolo. Revisa tus pagos para reactivarlo.</span>
+      <a class="primary acc" href="ayuda.html#pagos">Ver pagos</a>
+    </div>
+    <p class="demo-note" id="demoNote" hidden>Modo demo: los cambios se guardan solo en este navegador (<span id="espacio">0 MB</span> usados de unos 5 MB).
+      Abre "Ver mi menú" en otra pestaña y verás cómo se actualiza al guardar.</p>
+
+    <!-- ---------- Abierto y horario ---------- -->
+    <section class="card" id="estado-card">
+      <div class="card-head">
+        <h2>Abierto y horario</h2>
+        <p class="estado-now"><span class="dot" id="estadoDot"></span><span id="estadoTxt">Abierto</span></p>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Cuándo está abierto">
+        <label><input type="radio" name="modo" value="auto"> Según mi horario</label>
+        <label><input type="radio" name="modo" value="abierto"> Abierto ahora</label>
+        <label><input type="radio" name="modo" value="cerrado"> Cerrado ahora</label>
+      </div>
+      <p class="muted" id="modoAyuda"></p>
+      <div class="hrows" id="horas"></div>
+      <button class="small-btn" id="copiarLunes" type="button" style="justify-self:start">Copiar el horario del lunes a toda la semana</button>
+    </section>
+
+    <!-- ---------- Datos ---------- -->
+    <section class="card" id="datos-card">
+      <h2>Datos del negocio</h2>
+      <form id="negocioForm" class="grid2" novalidate>
+        <label class="field">Nombre del negocio <input id="n-nombre" type="text"></label>
+        <label class="field">WhatsApp (52 + 10 dígitos) <input id="n-whatsapp" type="tel" inputmode="numeric" placeholder="523312345678"></label>
+        <label class="field wide">Descripción corta <input id="n-descripcion" type="text"></label>
+        <label class="field">Costo de envío ($, 0 = gratis) <input id="n-envio" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label class="field">Pedido mínimo a domicilio ($, 0 = sin mínimo) <input id="n-minimo" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label class="field">Tiempo de entrega <input id="n-tiempo" type="text" placeholder="Ej. 30 a 45 min"></label>
+      </form>
+    </section>
+
+    <!-- ---------- Apariencia ---------- -->
+    <section class="card" id="apariencia-card">
+      <h2>Apariencia</h2>
+      <div class="ap-grid">
+        <div class="ap-controls">
+          <div>
+            <h3>Estilos listos</h3>
+            <div class="presets" id="presets"></div>
+          </div>
+          <div>
+            <h3>Letra de los títulos</h3>
+            <div class="fuentes" id="fuentes"></div>
+          </div>
+          <div>
+            <h3>Tus colores</h3>
+            <div class="colores">
+              <label class="color">Franja de arriba <input type="color" id="c-principal"></label>
+              <label class="color">Precios y botones <input type="color" id="c-acento"></label>
+              <label class="color">Fondo <input type="color" id="c-fondo"></label>
+            </div>
+          </div>
+          <p class="aviso" id="colorAviso"></p>
+
+          <div>
+            <h3>Logo</h3>
+            <div class="imgpick">
+              <img class="imgprev" id="logoPrev" alt="" hidden>
+              <button class="small-btn" id="logoBtn" type="button">Subir logo</button>
+              <button class="small-btn" id="logoQuitar" type="button" hidden>Quitar</button>
+            </div>
+          </div>
+
+          <div>
+            <h3>Fondo con patrón</h3>
+            <p class="muted">Sube un PNG pequeño (por ejemplo, un chile o una hoja). Se repite por todo el fondo del menú.</p>
+            <div class="imgpick" style="margin-top:8px">
+              <span class="imgprev" id="patPrev" hidden></span>
+              <button class="small-btn" id="patBtn" type="button">Subir patrón</button>
+              <button class="small-btn" id="patQuitar" type="button" hidden>Quitar</button>
+            </div>
+            <div class="rangos" id="patRangos" style="margin-top:10px">
+              <label class="rango">Tamaño <span id="patTamTxt"></span><input type="range" id="patTam" min="40" max="260" step="10"></label>
+              <label class="rango">Qué tanto se ve <span id="patOpTxt"></span><input type="range" id="patOp" min="5" max="60" step="5"></label>
+            </div>
+          </div>
+
+          <label class="switch"><input type="checkbox" id="tira"><span class="track"><span class="knob"></span></span> Mostrar la tira de tamales dibujada arriba</label>
+        </div>
+
+        <div class="preview-wrap">
+          <p class="muted">Así se ve tu menú:</p>
+          <div class="preview" id="preview">
+            <div class="pv-pat"></div>
+            <div class="pv-band">
+              <img id="pvLogo" alt="" hidden>
+              <div><strong id="pvName">Mi negocio</strong><small id="pvDesc"></small></div>
+            </div>
+            <div class="pv-body" id="pvBody"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Menú ---------- -->
+    <section class="card" id="menu-card">
+      <h2>Tu menú</h2>
+      <p class="muted">Cambia nombres y precios aquí mismo. Toca "Subir foto" para usar una foto de tu comida. "Agotado" lo deja en gris para que nadie lo pida.</p>
+      <div id="platillos"></div>
+
+      <form id="addForm" class="add-form" novalidate>
+        <h3>Agregar platillo</h3>
+        <div class="grid-add">
+          <label class="field">Categoría
+            <input id="a-cat" type="text" list="catList" placeholder="Ej. Tacos">
+            <datalist id="catList"></datalist>
+          </label>
+          <label class="field">Nombre <input id="a-nombre" type="text" placeholder="Ej. Orden de pastor"></label>
+          <label class="field">Descripción <input id="a-desc" type="text" placeholder="Ej. 5 tacos con piña"></label>
+          <label class="field">Precio ($) <input id="a-precio" type="number" min="0" step="1" inputmode="numeric" placeholder="25"></label>
+          <label class="field">Dibujo (si no hay foto)
+            <select id="a-tipo">
+              <option value="plato">Plato</option><option value="vaso">Bebida</option>
+              <option value="postre">Postre</option><option value="caja">Para llevar</option>
+            </select>
+          </label>
+        </div>
+        <p id="addErr" class="err" role="alert"></p>
+        <button class="primary" type="submit">Agregar al menú</button>
+      </form>
+    </section>
+
+    <!-- ---------- QR ---------- -->
+    <section class="card" id="qr-card">
+      <h2>Tu código QR</h2>
+      <div class="qr-wrap">
+        <div class="qr-box" id="qrBox">
+          <strong id="qrName">Mi negocio</strong>
+          <div id="qr">Cargando…</div>
+          <span>Escanea y haz tu pedido</span>
+        </div>
+        <div class="qr-side">
+          <p class="muted">Imprímelo y ponlo en el mostrador, en las bolsas o en tus estados de WhatsApp. También puedes compartir el enlace:</p>
+          <a class="qr-link" id="qrLink" href="#" target="_blank" rel="noopener"></a>
+          <div class="qr-btns">
+            <button class="small-btn" id="qrCopy" type="button">Copiar enlace</button>
+            <button class="small-btn" id="qrPrint" type="button">Imprimir QR</button>
+          </div>
+          <p class="muted" id="qrMsg"></p>
+        </div>
+      </div>
+    </section>
+
+    <button id="reset" class="clear" type="button" hidden>Restaurar el menú de ejemplo</button>
+  </main>
+
+  <div class="save-bar" id="saveBar">
+    <span id="saveMsg">Todo guardado</span>
+    <div>
+      <button id="discard" class="ghost" type="button" disabled>Descartar</button>
+      <button id="save" class="primary" type="button" disabled>Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- Selectores de archivo escondidos (los abren los botones) -->
+<input type="file" id="fileFoto" accept="image/*" hidden>
+<input type="file" id="fileLogo" accept="image/*" hidden>
+<input type="file" id="filePat" accept="image/png,image/*" hidden>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- Firebase: base de datos y login -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="menu.js"></script>
+<script src="comun.js"></script>
+<!-- Para probar sin internet, cambia datos.js por datos-demo.js -->
+<script src="datos.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
