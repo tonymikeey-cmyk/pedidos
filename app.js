@@ -99,6 +99,7 @@
         ${miniatura(p)}
         <span class="txt">
           <span class="nm">${esc(p.nombre)}</span>
+          ${esDelDia(p) ? `<span class="dia">${esc(textoDias(p))}</span>` : ""}
           <span class="ds">${esc(p.desc)}</span>
           <span class="price">${esc(precioDesde(p))}</span>
         </span>
@@ -106,14 +107,26 @@
       <div class="ctrl">${control(p)}</div>
     </article>`;
 
-  let observador = null;
+  let observador = null, diaPintado = -1;
   function pintarMenu() {
-    const cats = negocio.categorias.filter((c) => menu.some((p) => p.cat === c));
-    $("cats").innerHTML = cats.map((c, i) => `<button type="button" data-cat="cat-${i}">${esc(c)}</button>`).join("");
-    $("menu").innerHTML = cats.map((c, i) => `
+    // Los platillos de "solo ciertos días" van arriba, en "Hoy"; los de otros días no se muestran
+    diaPintado = new Date().getDay();
+    const visibles = menu.filter((p) => disponibleHoy(p));
+    const deHoy = visibles.filter(esDelDia);
+    const normales = visibles.filter((p) => !esDelDia(p));
+    const cats = negocio.categorias.filter((c) => normales.some((p) => p.cat === c));
+
+    $("cats").innerHTML = (deHoy.length ? `<button type="button" data-cat="cat-hoy">Hoy</button>` : "")
+      + cats.map((c, i) => `<button type="button" data-cat="cat-${i}">${esc(c)}</button>`).join("");
+    $("menu").innerHTML = (deHoy.length ? `
+      <section id="cat-hoy" class="hoy">
+        <h2>Promoción de hoy <small>${esc(DIAS[diaPintado])}</small></h2>
+        <div class="items">${deHoy.map(tarjeta).join("")}</div>
+      </section>` : "")
+      + cats.map((c, i) => `
       <section id="cat-${i}">
         <h2>${esc(c)}</h2>
-        <div class="items">${menu.filter((p) => p.cat === c).map(tarjeta).join("")}</div>
+        <div class="items">${normales.filter((p) => p.cat === c).map(tarjeta).join("")}</div>
       </section>`).join("") || `<p class="empty">Este negocio todavía no tiene platillos.</p>`;
 
     // Ilumina la categoría que estás viendo
@@ -131,7 +144,7 @@
   function calcular() {
     const lineas = estado.carrito
       .map((l) => ({ ...l, p: buscar(l.id) }))
-      .filter((l) => l.p && !l.p.agotado && l.cant > 0 && selValida(l.p, l.sel))
+      .filter((l) => l.p && !l.p.agotado && disponibleHoy(l.p) && l.cant > 0 && selValida(l.p, l.sel))
       .map((l) => ({ ...l, unit: precioUnidad(l.p, l.sel), extras: nombreSel(l.p, l.sel) }));
     const articulos = lineas.reduce((s, l) => s + l.cant, 0);
     const subtotal = lineas.reduce((s, l) => s + l.unit * l.cant, 0);
@@ -230,8 +243,8 @@
         <p class="price">${dinero(p.precio)}</p>
       </div>
       ${p.opciones.map((g, gi) => `
-        <fieldset class="og">
-          <legend>${esc(g.nombre)} <small>${g.tipo === "una" ? "Elige una" : "Opcional"}</small></legend>
+        <fieldset class="og" data-gi="${gi}">
+          <legend>${esc(g.nombre)} <small data-lim="${gi}">${g.tipo === "una" ? "Elige una" : "Opcional"}</small></legend>
           ${g.valores.map((v, vi) => `
             <label class="ov">
               <input type="${g.tipo === "una" ? "radio" : "checkbox"}" name="g${gi}" data-g="${gi}" data-v="${vi}" ${detalle.sel[gi].includes(vi) ? "checked" : ""}>
@@ -244,11 +257,32 @@
     $("itemClose").focus();
   }
 
+  // Aplica los límites de "elige N" (que pueden depender de otro grupo) y regresa lo que falta
+  function aplicarLimites() {
+    const { p, sel } = detalle;
+    let falta = "";
+    p.opciones.forEach((g, gi) => {
+      const n = limiteGrupo(p, gi, sel);
+      if (n === null) return;
+      const caja = document.querySelector(`#itemBody .og[data-gi="${gi}"]`);
+      if (sel[gi].length > n) sel[gi] = sel[gi].slice(0, n);          // si bajó el límite, quitamos las de más
+      caja.hidden = n === 0;                                            // ej. "Sencillo" = 0 ingredientes
+      caja.querySelector(`[data-lim="${gi}"]`).textContent = `Elige ${n} · ${sel[gi].length} de ${n}`;
+      for (const inp of caja.querySelectorAll("input")) {
+        inp.checked = sel[gi].includes(Number(inp.dataset.v));
+        inp.disabled = !inp.checked && sel[gi].length >= n;             // ya llegó al límite
+      }
+      if (!falta && sel[gi].length < n) falta = `Elige ${n - sel[gi].length} más en "${g.nombre}"`;
+    });
+    return falta;
+  }
+
   function actualizarDetalle() {
     const { p, sel, cant } = detalle;
+    const falta = aplicarLimites();
     $("itemQty").value = cant;
-    $("itemAdd").disabled = !!p.agotado;
-    $("itemAdd").textContent = p.agotado ? "Agotado" : `Agregar · ${dinero(precioUnidad(p, sel) * cant)}`;
+    $("itemAdd").disabled = !!p.agotado || !!falta;
+    $("itemAdd").textContent = p.agotado ? "Agotado" : falta || `Agregar · ${dinero(precioUnidad(p, sel) * cant)}`;
   }
 
   $("itemBody").addEventListener("change", (e) => {
@@ -426,7 +460,10 @@
   });
 
   // Cada minuto revisamos si ya abrió o cerró
-  setInterval(() => { pintarEncabezado(); pintarPedido(); }, 60000);
+  setInterval(() => {
+    if (new Date().getDay() !== diaPintado) pintarMenu(); // cambió el día: cambian las promociones
+    pintarEncabezado(); pintarPedido();
+  }, 60000);
 
   pintarTodo();
 })();

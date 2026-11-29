@@ -3,6 +3,19 @@
 // =====================================================================
 
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+// ---------- Promociones del día ----------
+// p.dias = [] → todos los días.  p.dias = [1] → solo lunes.  (0 = domingo ... 6 = sábado)
+const esDelDia = (p) => Array.isArray(p.dias) && p.dias.length > 0 && p.dias.length < 7;
+const disponibleHoy = (p, fecha = new Date()) => !esDelDia(p) || p.dias.includes(fecha.getDay());
+const diaPlural = (d) => (d === 6 ? "sábados" : d === 0 ? "domingos" : DIAS[d].toLowerCase());
+function textoDias(p) {
+  const d = [1, 2, 3, 4, 5, 6, 0].filter((x) => p.dias.includes(x)); // de lunes a domingo
+  if (d.length === 1) return "Solo los " + diaPlural(d[0]);
+  const cortos = d.map((x) => DIAS_CORTOS[x]);
+  return "Solo " + cortos.slice(0, -1).join(", ") + " y " + cortos[cortos.length - 1];
+}
 
 // ---------- Texto y dinero ----------
 const dinero = (n) => "$" + Number(n || 0).toLocaleString("es-MX");
@@ -26,7 +39,7 @@ function normalizar(d) {
   delete n.abierto; delete n.horario;
 
   const menu = (Array.isArray(d && d.menu) ? d.menu : base.menu).map((p) => ({
-    desc: "", tipo: "plato", color: "#c0603a", agotado: false, foto: "", opciones: [], ...p,
+    desc: "", tipo: "plato", color: "#c0603a", agotado: false, foto: "", opciones: [], dias: [], ...p,
   }));
   const usadas = [...new Set(menu.map((p) => p.cat))];
   const orden = Array.isArray(n.categorias) ? n.categorias : [];
@@ -54,13 +67,34 @@ function nombreSel(p, sel) {
   return partes.join(", ");
 }
 
-// ¿Lo elegido todavía existe? (el dueño pudo cambiar las opciones)
+// ¿Cuántas opciones hay que elegir en un grupo de "Elige varias"? null = las que quiera.
+//   g.limite = "libre"  → las que quiera
+//   g.limite = "fijo"   → exactamente g.cuantos (ej. "Elige 2 salsas")
+//   g.limite = "segun"  → depende de lo que eligió en el grupo g.ref (cada opción de ese grupo trae v.cant)
+//                         ej. "2 ingredientes" (cant: 2) → elige 2 ingredientes
+function limiteGrupo(p, gi, sel) {
+  const g = (p.opciones || [])[gi];
+  if (!g || g.tipo !== "varias") return null;
+  let n = null;
+  if (g.limite === "fijo") n = Math.max(0, Number(g.cuantos) || 0);
+  if (g.limite === "segun") {
+    const c = p.opciones[g.ref];
+    if (!c || c.tipo !== "una") return null;
+    const vi = (sel[g.ref] || [])[0];
+    n = vi === undefined ? 0 : Math.max(0, Number(c.valores[vi] && c.valores[vi].cant) || 0);
+  }
+  return n === null ? null : Math.min(n, g.valores.length); // nunca más de las que existen
+}
+
+// ¿Lo elegido es válido? (el dueño pudo cambiar las opciones, o faltan por elegir)
 function selValida(p, sel) {
   const ops = p.opciones || [];
   return ops.every((g, gi) => {
     const s = sel[gi] || [];
     if (!s.every((vi) => vi < g.valores.length)) return false;
-    return g.tipo === "una" ? s.length === 1 || g.valores.length === 0 : true;
+    if (g.tipo === "una") return s.length === 1 || g.valores.length === 0;
+    const n = limiteGrupo(p, gi, sel);
+    return n === null || s.length === n;
   });
 }
 

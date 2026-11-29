@@ -321,6 +321,27 @@
   // Dibujos para cualquier negocio (el tamal solo aparece si el platillo ya lo usa)
   const tiposPara = (p) => (p.tipo === "tamal" ? [["tamal", "Tamal"], ...TIPOS_DIBUJO] : TIPOS_DIBUJO);
 
+  // ¿Algún grupo de este platillo depende de lo que se elija en el grupo gi?
+  const controla = (p, gi) => p.opciones.some((g) => g.tipo === "varias" && g.limite === "segun" && g.ref === gi);
+
+  // "¿Cuántas puede elegir?" para los grupos de "Elige varias"
+  function controlLimite(p, i, g, gi) {
+    const previos = p.opciones.map((x, xi) => ({ x, xi })).filter(({ x, xi }) => xi < gi && x.tipo === "una");
+    const actual = g.limite === "segun" ? `segun:${g.ref}` : g.limite || "libre";
+    return `<div class="glim">
+      <label class="field">¿Cuántas puede elegir?
+        <select data-i="${i}" data-g="${gi}" data-of="limite">
+          <option value="libre" ${actual === "libre" ? "selected" : ""}>Las que quiera</option>
+          <option value="fijo" ${actual === "fijo" ? "selected" : ""}>Un número fijo</option>
+          ${previos.map(({ x, xi }) => `<option value="segun:${xi}" ${actual === `segun:${xi}` ? "selected" : ""}>Depende de "${esc(x.nombre || "grupo " + (xi + 1))}"</option>`).join("")}
+        </select>
+      </label>
+      ${g.limite === "fijo" ? `<label class="field">Cuántas <input type="number" min="1" step="1" inputmode="numeric" data-i="${i}" data-g="${gi}" data-of="cuantos" value="${Number(g.cuantos) || 1}"></label>` : ""}
+      ${g.limite === "segun" ? `<p class="muted glim-ayuda">Escribe en "${esc(p.opciones[g.ref]?.nombre || "")}" cuántas deja elegir cada opción.</p>` : ""}
+      ${!previos.length ? `<p class="muted glim-ayuda">Para que dependa de otro grupo, arriba de este agrega uno de "Elige una" (ej. 1, 2 o 3 ingredientes).</p>` : ""}
+    </div>`;
+  }
+
   function editorOpciones(p, i) {
     return `<details class="opts" data-id="${esc(p.id)}" ${abiertos.has(p.id) ? "open" : ""}>
       <summary>Opciones y extras${p.opciones.length ? ` (${p.opciones.length})` : ""}</summary>
@@ -336,10 +357,12 @@
             </label>
             <button class="del" type="button" data-act="delgrupo" data-i="${i}" data-g="${gi}">Quitar grupo</button>
           </div>
+          ${g.tipo === "varias" ? controlLimite(p, i, g, gi) : ""}
           ${g.valores.map((v, vi) => `
-            <div class="oval">
+            <div class="oval${controla(p, gi) ? " con-cant" : ""}">
               <label class="field">Opción <input data-i="${i}" data-g="${gi}" data-v="${vi}" data-of="n" value="${esc(v.n)}" placeholder="Ej. Grande"></label>
               <label class="field">Cuesta de más ($) <input type="number" min="0" step="1" inputmode="numeric" data-i="${i}" data-g="${gi}" data-v="${vi}" data-of="p" value="${Number(v.p) || 0}"></label>
+              ${controla(p, gi) ? `<label class="field">Deja elegir <input type="number" min="0" step="1" inputmode="numeric" data-i="${i}" data-g="${gi}" data-v="${vi}" data-of="cant" value="${Number(v.cant) || 0}"></label>` : ""}
               <button class="del" type="button" data-act="delval" data-i="${i}" data-g="${gi}" data-v="${vi}" aria-label="Quitar opción">Quitar</button>
             </div>`).join("")}
           <button class="small-btn" type="button" data-act="addval" data-i="${i}" data-g="${gi}" style="justify-self:start">+ Agregar opción</button>
@@ -361,6 +384,11 @@
         <label class="field">Nombre <input data-i="${i}" data-f="nombre" value="${esc(p.nombre)}"></label>
         <label class="field">Precio ($) <input data-i="${i}" data-f="precio" type="number" min="0" step="1" inputmode="numeric" value="${Number.isFinite(p.precio) ? p.precio : ""}"></label>
         <label class="field desc">Descripción <input data-i="${i}" data-f="desc" value="${esc(p.desc)}"></label>
+        <div class="dias">
+          <span>Disponible:</span>
+          ${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" class="dia-btn${p.dias.includes(d) ? " on" : ""}" data-act="dia" data-i="${i}" data-d="${d}" aria-pressed="${p.dias.includes(d)}">${DIAS_CORTOS[d]}</button>`).join("")}
+          <small>${esDelDia(p) ? esc(textoDias(p)) + " (promoción del día)" : "Todos los días"}</small>
+        </div>
         ${p.foto ? "" : `<label class="field">Dibujo (si no hay foto)
           <select data-i="${i}" data-f="tipo">${tiposPara(p).map(([v, t]) => `<option value="${v}" ${p.tipo === v ? "selected" : ""}>${t}</option>`).join("")}</select>
         </label>`}
@@ -404,9 +432,18 @@
     if (!p) return;
     if (el.dataset.of) {               // un campo de opciones
       const g = p.opciones[Number(el.dataset.g)];
-      if (el.dataset.of === "nombre") g.nombre = el.value;
-      else if (el.dataset.of === "tipo") g.tipo = el.value;
-      else g.valores[Number(el.dataset.v)][el.dataset.of] = el.dataset.of === "p" ? (Number(el.value) || 0) : el.value;
+      const of = el.dataset.of;
+      if (of === "nombre") g.nombre = el.value;
+      else if (of === "tipo") { g.tipo = el.value; pintarMenu(); }
+      else if (of === "limite") {
+        if (el.value.startsWith("segun:")) { g.limite = "segun"; g.ref = Number(el.value.split(":")[1]); }
+        else { g.limite = el.value; delete g.ref; if (g.limite === "fijo" && !g.cuantos) g.cuantos = 1; }
+        // las opciones del grupo que controla empiezan dejando elegir 1, 2, 3…
+        if (g.limite === "segun") p.opciones[g.ref].valores.forEach((v, k) => { if (v.cant === undefined) v.cant = k + 1; });
+        pintarMenu();
+      }
+      else if (of === "cuantos") g.cuantos = Math.max(1, Number(el.value) || 1);
+      else g.valores[Number(el.dataset.v)][of] = of === "p" || of === "cant" ? (Number(el.value) || 0) : el.value;
     } else if (el.dataset.f === "agotado") {
       p.agotado = el.checked;
       el.closest(".arow").classList.toggle("sold", el.checked);
@@ -448,6 +485,13 @@
     let mensaje;
 
     if (act === "foto") { fotoPara = i; $("fileFoto").click(); return; }
+
+    if (act === "dia") {
+      const d = Number(b.dataset.d);
+      p.dias = p.dias.includes(d) ? p.dias.filter((x) => x !== d) : [...p.dias, d];
+      if (p.dias.length === 7) p.dias = []; // los 7 días = todos los días
+      mensaje = esDelDia(p) ? `"${p.nombre}": ${textoDias(p).toLowerCase()}.` : `"${p.nombre}" aparece todos los días.`;
+    }
     if (act === "sinfoto") { p.foto = ""; mensaje = "Quitaste la foto."; }
 
     if (act === "up" || act === "down") {
@@ -474,7 +518,15 @@
       abiertos.add(p.id);
       mensaje = "Agregaste un grupo de ejemplo. Cambia los nombres y precios.";
     }
-    if (act === "delgrupo") p.opciones.splice(Number(b.dataset.g), 1);
+    if (act === "delgrupo") {
+      const gq = Number(b.dataset.g);
+      p.opciones.splice(gq, 1);
+      // arreglar los grupos que dependían de él (o de uno que se recorrió)
+      for (const g of p.opciones) if (g.limite === "segun") {
+        if (g.ref === gq) { g.limite = "libre"; delete g.ref; }
+        else if (g.ref > gq) g.ref--;
+      }
+    }
     if (act === "addval") p.opciones[Number(b.dataset.g)].valores.push({ n: "", p: 0 });
     if (act === "delval") p.opciones[Number(b.dataset.g)].valores.splice(Number(b.dataset.v), 1);
 
@@ -564,6 +616,8 @@
         if (!String(g.nombre).trim()) return `"${p.nombre}" tiene un grupo de opciones sin nombre.`;
         if (!g.valores.length) return `El grupo "${g.nombre}" de "${p.nombre}" no tiene opciones.`;
         if (g.valores.some((v) => !String(v.n).trim())) return `"${p.nombre}" tiene una opción sin nombre.`;
+        if (g.limite === "segun" && !(p.opciones[g.ref] && p.opciones[g.ref].tipo === "una"))
+          return `En "${p.nombre}", el grupo "${g.nombre}" depende de un grupo que ya no es de "Elige una".`;
       }
     }
     return "";
