@@ -12,16 +12,19 @@
   const buscar = (id) => menu.find((p) => p.id === id);
 
   // Enlace equivocado, sin internet o menú pausado: mostramos un aviso y no seguimos
-  if (datos.noExiste || datos.error || datos.pausado) {
-    if (datos.pausado) aplicarMarca(document.documentElement, negocio.marca);
-    $("bizName").textContent = datos.pausado ? negocio.nombre : datos.noExiste ? "No encontramos este negocio" : "No se pudo cargar el menú";
-    $("bizDesc").textContent = datos.pausado ? "Este menú no está disponible por ahora."
+  const apagado = suspendido(datos);
+  if (datos.noExiste || datos.error || apagado) {
+    if (apagado) aplicarMarca(document.documentElement, negocio.marca);
+    $("bizName").textContent = apagado ? negocio.nombre : datos.noExiste ? "No encontramos este negocio" : "No se pudo cargar el menú";
+    $("bizDesc").textContent = apagado ? "Este menú no está disponible por ahora."
       : datos.noExiste ? "Revisa que el enlace esté completo." : "Revisa tu internet y vuelve a intentar.";
     for (const id of ["openLine", "chips", "strip", "cats", "sheet", "bar"]) { const el = $(id); if (el) el.hidden = true; }
     $("menu").innerHTML = "";
     return;
   }
   $("sample").hidden = !MODO_DEMO;
+  // Enlace de regreso al directorio, solo si el negocio aparece en él
+  $("volver").hidden = !negocio.publico || MODO_DEMO;
 
   // ---------- 2. El pedido del cliente ----------
   // carrito = lista de líneas: { k: clave única, id, cant, sel: opciones elegidas }
@@ -120,7 +123,7 @@
       + cats.map((c, i) => `<button type="button" data-cat="cat-${i}">${esc(c)}</button>`).join("");
     $("menu").innerHTML = (deHoy.length ? `
       <section id="cat-hoy" class="hoy">
-        <h2>Promoción de hoy <small>${esc(DIAS[diaPintado])}</small></h2>
+        <h2>Hoy <small>Especial del ${esc(DIAS[diaPintado].toLowerCase())}</small></h2>
         <div class="items">${deHoy.map(tarjeta).join("")}</div>
       </section>` : "")
       + cats.map((c, i) => `
@@ -453,7 +456,7 @@
 
   // Cuando el dueño guarda cambios, el menú del cliente se actualiza solo
   escucharCambios((nuevos) => {
-    if (nuevos.pausado) { location.reload(); return; } // lo acaban de pausar
+    if (suspendido(nuevos)) { location.reload(); return; } // lo acaban de pausar
     ({ negocio, menu } = nuevos);
     pintarTodo();
     aviso("El menú se acaba de actualizar");

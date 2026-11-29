@@ -10,6 +10,9 @@ const NEGOCIO = {
   envio: 20,               // costo de envío a domicilio ($). 0 = envío gratis
   minimo: 100,             // pedido mínimo a domicilio ($). 0 = sin mínimo
   tiempo: "30 a 45 min",   // tiempo de entrega aproximado
+  tipoComida: "Tamales",   // para el directorio de negocios
+  zona: "",                // colonia o zona, para el directorio
+  publico: false,          // true = aparece en el directorio de negocios (tiendas.html)
   whatsapp: "",            // 52 + 10 dígitos, ej. "523312345678". Vacío = eliges el contacto al enviar
 
   // "auto" = abre y cierra solo según el horario de abajo
@@ -32,9 +35,9 @@ const NEGOCIO = {
   // Cómo se ve la página
   marca: {
     porDefecto: true,       // true = colores originales (y modo oscuro automático)
-    principal: "#dcc07a",   // la franja de arriba
-    acento: "#9c3b26",      // precios y botones
-    fondo: "#f2eee7",       // fondo de la página
+    principal: "#cdb26c",   // la franja de arriba
+    acento: "#8f3f2b",      // precios y botones
+    fondo: "#e8e2d7",       // fondo de la página
     logo: "",               // imagen (la sube el dueño)
     patron: "",             // imagen que se repite en el fondo
     patronTam: 120,         // tamaño del patrón en px

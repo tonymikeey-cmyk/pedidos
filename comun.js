@@ -3,10 +3,29 @@
 // =====================================================================
 
 // Versión del código: cámbiala en cada actualización (y el ?v= en los .html) para saber cuál está en línea
-const VERSION = "29 nov 2026 · 15:15";
+const VERSION = "29 nov 2026 · 16:00";
 
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+// ---------- Fechas (como texto "2026-12-05", para no pelear con zonas horarias) ----------
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const aISO = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+const hoyISO = () => aISO(new Date());
+const deISO = (iso) => { const [y, m, d] = String(iso).split("-").map(Number); return new Date(y, m - 1, d); };
+const fechaValida = (iso) => /^\d{4}-\d{2}-\d{2}$/.test(String(iso)) && aISO(deISO(iso)) === iso;
+function sumarMeses(iso, n) {        // 31 ene + 1 mes = 28 feb (no se brinca al 3 de marzo)
+  const [y, m, d] = iso.split("-").map(Number);
+  const t = new Date(y, m - 1 + n, 1);
+  const ultimo = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+  return aISO(new Date(t.getFullYear(), t.getMonth(), Math.min(d, ultimo)));
+}
+const sumarDias = (iso, n) => { const t = deISO(iso); t.setDate(t.getDate() + n); return aISO(t); };
+const diasEntre = (a, b) => Math.round((Date.UTC(...b.split("-").map((x, i) => Number(x) - (i === 1 ? 1 : 0))) - Date.UTC(...a.split("-").map((x, i) => Number(x) - (i === 1 ? 1 : 0)))) / 864e5);
+const fechaBonita = (iso) => { if (!fechaValida(iso)) return "—"; const [y, m, d] = iso.split("-").map(Number); return `${d} ${MESES[m - 1]} ${y}`; };
+
+// ¿El menú está apagado? (pausado a mano por ti, o se pasó la fecha de pago + días de gracia)
+const suspendido = (d) => !!(d && (d.pausado || (fechaValida(d.activoHasta) && hoyISO() > d.activoHasta)));
 
 // ---------- Promociones del día ----------
 // p.dias = [] → todos los días.  p.dias = [1] → solo lunes.  (0 = domingo ... 6 = sábado)
@@ -171,14 +190,15 @@ function aplicarMarca(el, m) {
     const acento = colorSeguro(m.acento, "#b82d17");
     const ink = tintaSobre(fondo), oscuro = ink === CLARO;
     const s = (k, v) => el.style.setProperty(k, v);
-    s("--bg", fondo);
+    // Fondos muy claros se ven deslumbrantes: los oscurecemos un poco
+    s("--bg", oscuro ? fondo : `color-mix(in srgb, ${fondo} 91%, #3a2e22)`);
     s("--ink", ink);
     s("--soft", `color-mix(in srgb, ${ink} 64%, ${fondo})`);
     s("--masa", principal);
     s("--band-ink", tintaSobre(principal));
     s("--chile", acento);
     s("--on-acc", tintaSobre(acento));
-    s("--card", oscuro ? `color-mix(in srgb, ${fondo} 90%, #ffffff)` : `color-mix(in srgb, ${fondo} 55%, #ffffff)`);
+    s("--card", oscuro ? `color-mix(in srgb, ${fondo} 90%, #ffffff)` : `color-mix(in srgb, ${fondo} 97%, #3a2e22)`);
     s("--line", `color-mix(in srgb, ${ink} 14%, ${fondo})`);
     s("--husk", `color-mix(in srgb, ${principal} 30%, ${fondo})`);
     el.style.colorScheme = oscuro ? "dark" : "light";

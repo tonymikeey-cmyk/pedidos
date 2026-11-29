@@ -9,14 +9,14 @@
   const COLORES = ["#6f9e34", "#b8321e", "#e8839f", "#f2c230", "#5a2a1a", "#4f7a2a"];
   // Cada estilo cambia colores Y la letra de los títulos, para que se sientan distintos
   const ESTILOS = [
-    { nombre: "Maíz",       porDefecto: true,  principal: "#dcc07a", acento: "#9c3b26", fondo: "#f2eee7", fuente: "baloo",    tira: true },
-    { nombre: "Taquería",   porDefecto: false, principal: "#1b4332", acento: "#d62828", fondo: "#fffdf7", fuente: "bebas",    tira: false },
-    { nombre: "Mariscos",   porDefecto: false, principal: "#0b3c5d", acento: "#d9480f", fondo: "#f5fafc", fuente: "poppins",  tira: false },
-    { nombre: "Pastelería", porDefecto: false, principal: "#f9d5dd", acento: "#9d174d", fondo: "#fffafb", fuente: "pacifico", tira: false },
-    { nombre: "Cafetería",  porDefecto: false, principal: "#2c1810", acento: "#9c5f2a", fondo: "#f8f3ed", fuente: "playfair", tira: false },
+    { nombre: "Maíz",       porDefecto: true,  principal: "#cdb26c", acento: "#8f3f2b", fondo: "#e8e2d7", fuente: "baloo",    tira: true },
+    { nombre: "Taquería",   porDefecto: false, principal: "#1b4332", acento: "#d62828", fondo: "#f1ede4", fuente: "bebas",    tira: false },
+    { nombre: "Mariscos",   porDefecto: false, principal: "#0b3c5d", acento: "#d9480f", fondo: "#e9eef0", fuente: "poppins",  tira: false },
+    { nombre: "Pastelería", porDefecto: false, principal: "#f9d5dd", acento: "#9d174d", fondo: "#f3eaec", fuente: "pacifico", tira: false },
+    { nombre: "Cafetería",  porDefecto: false, principal: "#2c1810", acento: "#9c5f2a", fondo: "#ece4d9", fuente: "playfair", tira: false },
     { nombre: "Noche",      porDefecto: false, principal: "#111111", acento: "#ffc53d", fondo: "#18181b", fuente: "bebas",    tira: false },
-    { nombre: "Huerta",     porDefecto: false, principal: "#e4eedf", acento: "#2f6b3a", fondo: "#ffffff", fuente: "poppins",  tira: false },
-    { nombre: "Sencillo",   porDefecto: false, principal: "#ffffff", acento: "#111111", fondo: "#f2f2f0", fuente: "poppins",  tira: false },
+    { nombre: "Huerta",     porDefecto: false, principal: "#d6e2cf", acento: "#2f6b3a", fondo: "#eef0ea", fuente: "poppins",  tira: false },
+    { nombre: "Sencillo",   porDefecto: false, principal: "#f4f3f0", acento: "#111111", fondo: "#e6e5e1", fuente: "poppins",  tira: false },
   ];
 
   let guardado = null;        // lo último que se guardó
@@ -104,7 +104,13 @@
     guardado = await cargarDatos(negocioSlug);
     borrador = structuredClone(guardado);
     $("verMenu").href = enlaceDelMenu();
-    $("pausa").hidden = !guardado.pausado;
+    $("pausa").hidden = !suspendido(guardado);
+    // Aviso de pago próximo (lo llena el administrador desde el panel de control)
+    const v = guardado.vence, dias = fechaValida(v) ? diasEntre(hoyISO(), v) : null;
+    $("avisoPago").hidden = suspendido(guardado) || dias === null || dias > 5;
+    if (dias !== null) $("avisoPago").textContent = dias >= 0
+      ? `Tu próximo pago vence el ${fechaBonita(v)}${dias === 0 ? " (hoy)" : ` (en ${dias} día${dias === 1 ? "" : "s"})`}.`
+      : `Tu pago venció el ${fechaBonita(v)}. Tu menú se pausará el ${fechaBonita(sumarDias(guardado.activoHasta, 1))} si no se registra el pago.`;
     qrHecho = false;
     pintarTodo();
     marcar(false);
@@ -184,10 +190,17 @@
   // =================================================================
   //  DATOS DEL NEGOCIO
   // =================================================================
-  const CAMPOS = ["nombre", "descripcion", "envio", "minimo", "tiempo", "whatsapp"];
+  const CAMPOS = ["nombre", "descripcion", "envio", "minimo", "tiempo", "whatsapp", "tipoComida", "zona"];
   function pintarDatos() {
     for (const f of CAMPOS) $("n-" + f).value = negocio()[f] ?? "";
+    $("publico").checked = !!negocio().publico;
   }
+  $("publico").addEventListener("change", (e) => {
+    negocio().publico = e.target.checked;
+    marcar(true, e.target.checked ? "Tu negocio aparecerá en el directorio al guardar." : "Tu negocio ya no aparecerá en el directorio al guardar.");
+  });
+  // Los campos del directorio también están fuera del formulario principal
+  for (const f of ["tipoComida", "zona"]) $("n-" + f).addEventListener("input", (e) => { negocio()[f] = e.target.value; marcar(true); });
 
   $("negocioForm").addEventListener("input", (e) => {
     const campo = e.target.id.replace("n-", "");

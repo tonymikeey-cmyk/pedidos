@@ -3,56 +3,70 @@ rules_version = '2';
 // REGLAS DE SEGURIDAD — pégalas en Firebase: Firestore Database → pestaña "Reglas" → Publicar.
 // Resumen:
 //   - Cualquiera puede LEER menús y fotos (los clientes no tienen cuenta).
-//   - Solo los dueños de un negocio pueden CAMBIARLO, y nadie puede quitarse ni agregarse dueños.
-//   - Una persona con cuenta puede CREAR un negocio nuevo a su nombre.
-//   - Borrar negocios y pausarlos (campo "pausado") solo se puede desde la consola de Firebase.
+//   - Cada dueño solo puede cambiar el menú y los datos de SU negocio.
+//   - Solo los ADMINISTRADORES (documento en admins/{uid}, creado a mano en la consola)
+//     pueden ver cobros y pagos, pausar negocios y leer reportes.
+//   - Nadie puede volverse administrador desde la página.
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function dentro() { return request.auth != null; }
+    function esAdmin() { return dentro() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
     function esDueno(slug) {
-      return request.auth != null
-        && request.auth.uid in get(/databases/$(database)/documents/negocios/$(slug)).data.duenos;
+      return dentro() && request.auth.uid in get(/databases/$(database)/documents/negocios/$(slug)).data.duenos;
     }
+    function cambia() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
     match /negocios/{slug} {
       allow read: if true;
 
-      allow create: if request.auth != null
+      // Crear: a nombre propio, sin campos de pago
+      allow create: if dentro()
         && slug.matches('^[a-z0-9-]{3,40}$')
         && request.resource.data.duenos == [request.auth.uid]
-        && request.resource.data.get('pausado', false) == false;
+        && !request.resource.data.keys().hasAny(['pausado', 'vence', 'activoHasta']);
 
-      // El dueño puede cambiar su menú, pero NO sus dueños ni el campo "pausado"
-      // (ese solo lo cambias tú desde la consola de Firebase).
-      allow update: if request.auth != null
-        && request.auth.uid in resource.data.duenos
-        && request.resource.data.duenos == resource.data.duenos
-        && request.resource.data.get('pausado', false) == resource.data.get('pausado', false);
+      // El dueño solo cambia su menú y sus datos. El administrador solo cambia pausa y fechas de pago.
+      allow update: if (dentro() && request.auth.uid in resource.data.duenos
+                        && cambia().hasOnly(['negocio', 'menu', 'actualizado']))
+                    || (esAdmin() && cambia().hasOnly(['pausado', 'vence', 'activoHasta']));
 
       allow delete: if false;
     }
 
     match /fotos/{fotoId} {
       allow read: if true;
-
       allow create, update: if request.resource.data.negocio is string
         && esDueno(request.resource.data.negocio)
         && fotoId == request.resource.data.negocio + '__' + request.resource.data.item
         && request.resource.data.data is string
         && request.resource.data.data.size() < 500000;
-
       allow delete: if esDueno(resource.data.negocio);
     }
 
-    // Reportes de errores: los dueños con cuenta pueden mandarlos; solo tú los lees en la consola.
+    // Reportes de errores: los manda cualquier dueño con cuenta; solo administradores los leen.
     match /reportes/{id} {
-      allow create: if request.auth != null
+      allow create: if dentro()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.texto is string
         && request.resource.data.texto.size() > 0
         && request.resource.data.texto.size() <= 2000;
-      allow read, update, delete: if false;
+      allow read, delete: if esAdmin();
+      allow update: if false;
+    }
+
+    // ----- Solo administradores -----
+    match /admins/{uid} {
+      allow read: if dentro() && request.auth.uid == uid;   // cada quien puede ver si es admin
+      allow write: if false;                                // solo desde la consola
+    }
+    match /cuentas/{slug} {          // cuota, primer pago, días de gracia de cada negocio
+      allow read, write: if esAdmin();
+    }
+    match /pagos/{id} {              // cada pago registrado
+      allow read, create, delete: if esAdmin();
+      allow update: if false;        // un pago no se edita: se borra y se vuelve a registrar
     }
   }
 }

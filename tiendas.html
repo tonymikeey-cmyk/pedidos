@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Negocios de comida</title>
+<meta name="description" content="Negocios de comida de tu zona. Mira su menú y pide directo por WhatsApp, sin comisiones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261129-1600">
+</head>
+<body class="dir-body">
+
+<header class="dir-hero">
+  <div class="dir-in">
+    <h1>Negocios de comida</h1>
+    <p class="sub">Mira el menú, elige y pide directo por WhatsApp.</p>
+    <div class="dir-buscar">
+      <input id="buscar" type="search" placeholder="Buscar: tacos, pasteles, nombre del negocio…" aria-label="Buscar negocios" autocomplete="off">
+      <select id="zona" aria-label="Zona"><option value="">Todas las zonas</option></select>
+    </div>
+    <div class="dir-tipos" id="tipos"></div>
+  </div>
+</header>
+
+<main class="dir-in dir-main">
+  <p class="muted" id="cuenta">Cargando negocios…</p>
+  <div class="dir-grid" id="lista"></div>
+</main>
+
+<footer class="dir-pie">
+  <div class="dir-in">
+    <span>¿Tienes un negocio de comida?</span>
+    <a href="demo.html">Pon tu menú aquí</a>
+  </div>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js?v=20261129-1600"></script>
+<script src="menu.js?v=20261129-1600"></script>
+<script src="comun.js?v=20261129-1600"></script>
+<script src="datos.js?v=20261129-1600"></script>
+<script src="tiendas.js?v=20261129-1600"></script>
+</body>
+</html>

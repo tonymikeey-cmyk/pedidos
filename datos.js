@@ -43,6 +43,9 @@ async function cargarFotos(slug) {
   return fotos;
 }
 
+// Los campos que solo tú (administrador) puedes cambiar
+const estadoPago = (x) => ({ pausado: !!x.pausado, vence: x.vence || "", activoHasta: x.activoHasta || "" });
+
 function unir(doc, fotos) {
   const d = normalizar(doc);
   for (const p of d.menu) p.foto = fotos[p.id] || "";
@@ -57,7 +60,7 @@ async function cargarDatos(slug) {
     const snap = await refNegocio(negocioSlug).get();
     if (!snap.exists) return { ...normalizar({ menu: [] }), noExiste: true };
     fotosCache = await cargarFotos(negocioSlug);
-    return { ...unir(snap.data(), fotosCache), pausado: !!snap.data().pausado };
+    return { ...unir(snap.data(), fotosCache), ...estadoPago(snap.data()) };
   } catch (e) {
     console.error(e);
     return { ...normalizar({ menu: [] }), error: true };
@@ -72,7 +75,7 @@ function escucharCambios(alCambiar) {
     if (primera) { primera = false; return; }        // la primera vez ya la cargamos
     if (!snap.exists || snap.metadata.hasPendingWrites) return;
     fotosCache = await cargarFotos(negocioSlug);
-    alCambiar({ ...unir(snap.data(), fotosCache), pausado: !!snap.data().pausado });
+    alCambiar({ ...unir(snap.data(), fotosCache), ...estadoPago(snap.data()) });
   }, (e) => console.error(e));
 }
 
@@ -182,6 +185,27 @@ async function crearNegocio(slug, nombre) {
 
 // El enlace que los clientes abren
 const enlaceDelMenu = () => new URL("index.html?n=" + negocioSlug, location.href).href;
+
+// ---------- Directorio de negocios (tiendas.html) ----------
+// Solo los que el dueño marcó como "Aparecer en el directorio" y que no estén suspendidos
+async function cargarDirectorio() {
+  const snap = await db.collection("negocios").where("negocio.publico", "==", true).get();
+  const lista = [];
+  snap.forEach((d) => {
+    const x = d.data();
+    const n = { slug: d.id, ...normalizar(x), ...estadoPago(x) };
+    if (!suspendido(n)) lista.push(n);
+  });
+  return lista;
+}
+
+// ---------- ¿Esta cuenta es administrador? (para control.html) ----------
+// Se vuelve administrador quien tenga un documento en admins/{su uid}. Eso solo se crea a mano en la consola.
+async function esAdministrador() {
+  if (!auth || !auth.currentUser) return false;
+  try { return (await db.collection("admins").doc(auth.currentUser.uid).get()).exists; }
+  catch (e) { return false; }
+}
 
 // ---------- Reportes de errores ----------
 // Se guardan en la colección "reportes". Los lees en la consola de Firebase.

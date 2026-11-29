@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129-1500">
+<link rel="stylesheet" href="styles.css?v=20261129-1600">
 </head>
 <body class="admin-body">
 
@@ -69,6 +69,7 @@
   </nav>
 
   <main class="admin">
+    <p class="aviso-pago" id="avisoPago" hidden></p>
     <div class="pausa" id="pausa" hidden>
       <strong>Tu menú está pausado</strong>
       <span>Tus clientes no pueden ver tu menú ni hacer pedidos. Puedes seguir editándolo. Revisa tus pagos para reactivarlo.</span>
@@ -104,6 +105,14 @@
         <label class="field">Pedido mínimo a domicilio ($, 0 = sin mínimo) <input id="n-minimo" type="number" min="0" step="1" inputmode="numeric"></label>
         <label class="field">Tiempo de entrega <input id="n-tiempo" type="text" placeholder="Ej. 30 a 45 min"></label>
       </form>
+      <div class="dir-box">
+        <label class="switch green"><input type="checkbox" id="publico"><span class="track"><span class="knob"></span></span> Aparecer en el directorio de negocios</label>
+        <p class="muted">Tu negocio sale en la lista de <a href="tiendas.html" target="_blank" rel="noopener">negocios de comida</a>, donde los clientes buscan por zona y tipo de comida.</p>
+        <div class="grid2">
+          <label class="field">Tipo de comida <input id="n-tipoComida" type="text" placeholder="Ej. Tacos, Pasteles, Comida corrida"></label>
+          <label class="field">Zona o colonia <input id="n-zona" type="text" placeholder="Ej. Centro, Las Águilas"></label>
+        </div>
+      </div>
     </section>
 
     <!-- ---------- Apariencia ---------- -->
@@ -241,11 +250,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261129-1500"></script>
-<script src="menu.js?v=20261129-1500"></script>
-<script src="comun.js?v=20261129-1515"></script>
+<script src="firebase-config.js?v=20261129-1600"></script>
+<script src="menu.js?v=20261129-1600"></script>
+<script src="comun.js?v=20261129-1600"></script>
 <!-- Para probar sin internet, cambia datos.js por datos-demo.js -->
-<script src="datos.js?v=20261129-1500"></script>
-<script src="admin.js?v=20261129-1515"></script>
+<script src="datos.js?v=20261129-1600"></script>
+<script src="admin.js?v=20261129-1600"></script>
 </body>
 </html>

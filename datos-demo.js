@@ -62,5 +62,7 @@ async function reportarError(reporte) {
   return { ok: true };
 }
 async function miNegocio() { return "demo"; }
+async function cargarDirectorio() { return [{ slug: "demo", ...(await cargarDatos()) }]; }
+async function esAdministrador() { return false; }
 async function crearNegocio() { return { ok: true }; }
 const enlaceDelMenu = () => new URL("index.html", location.href).href;
