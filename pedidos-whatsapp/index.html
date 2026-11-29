@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedidos Doña Lupe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Patrón de fondo que elige el dueño (se repite por toda la página) -->
+<div class="patron" aria-hidden="true"></div>
+
+<!-- ENCABEZADO -->
+<header class="hero">
+  <div class="hero-in">
+    <div class="topline">
+      <p class="open" id="openLine"><span class="dot" id="dot"></span><span id="bizInfo">Abierto</span></p>
+      <button class="owner" id="ownerBtn" type="button">Acceso dueños</button>
+    </div>
+    <div class="brand">
+      <img id="logo" class="logo" alt="" hidden>
+      <div>
+        <h1 id="bizName">Tamales Doña Lupe</h1>
+        <p class="sub" id="bizDesc"></p>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <svg id="strip" class="strip" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <symbol id="hoja" viewBox="0 0 140 60">
+        <path d="M4 34 C26 6 104 4 136 22 C112 50 40 58 4 34Z" fill="#d6b277"/>
+        <path d="M4 34 C40 48 104 44 136 22 C112 50 40 58 4 34Z" fill="#b48a4e"/>
+        <path d="M22 32 C44 18 96 16 116 24 C98 40 50 44 22 32Z" fill="#f6dc8a"/>
+        <path d="M18 30 C50 22 90 20 124 22" stroke="#f1dcb0" stroke-width="2" fill="none"/>
+        <rect x="58" y="10" width="6" height="44" rx="3" fill="#8a6235" transform="rotate(-8 61 32)"/>
+      </symbol>
+    </defs>
+    <rect y="96" width="1200" height="24" fill="var(--husk)"/>
+    <g id="stripRow"></g>
+  </svg>
+</header>
+
+<nav class="cats" id="cats" aria-label="Categorías"></nav>
+
+<div class="wrap">
+  <main id="menu" class="menu"></main>
+
+  <!-- EL PEDIDO -->
+  <aside class="sheet" id="sheet" aria-label="Tu pedido">
+    <div class="sheet-head">
+      <h2>Tu pedido</h2>
+      <button class="close" id="closeCart" type="button" aria-label="Cerrar pedido">✕</button>
+    </div>
+
+    <div id="lines" class="lines"></div>
+
+    <form id="form" class="form" novalidate>
+      <div class="seg" role="radiogroup" aria-label="Tipo de entrega">
+        <label><input type="radio" name="entrega" value="domicilio" checked> A domicilio</label>
+        <label><input type="radio" name="entrega" value="recoger"> Paso a recoger</label>
+      </div>
+      <label class="field">Tu nombre
+        <input id="nombre" type="text" autocomplete="name" placeholder="Ej. Carlos Pérez">
+      </label>
+      <label class="field" id="dirWrap">Dirección de entrega
+        <input id="dir" type="text" autocomplete="street-address" placeholder="Calle, número y colonia">
+      </label>
+      <label class="field">¿Cómo vas a pagar?
+        <select id="pago"><option>Efectivo</option><option>Transferencia</option></select>
+      </label>
+      <label class="field">Notas (opcional)
+        <textarea id="notas" rows="2" placeholder="Ej. sin crema, tocar el timbre"></textarea>
+      </label>
+    </form>
+
+    <div id="totals" class="totals"></div>
+    <p id="err" class="err" role="alert"></p>
+
+    <a id="send" class="send" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
+    <button id="clear" class="clear" type="button">Vaciar pedido</button>
+  </aside>
+</div>
+
+<p class="sample" id="sample" hidden><span>Negocio, menú y precios de ejemplo.</span></p>
+
+<!-- Barra de abajo en celular -->
+<div class="backdrop" id="backdrop"></div>
+<div class="bar" id="bar">
+  <button id="openCart" type="button"><span id="barCount">Ver pedido</span><strong id="barTotal">$0</strong></button>
+</div>
+
+<!-- Ventana: detalle de un platillo (foto grande y opciones) -->
+<div class="modal" id="itemModal" hidden>
+  <div class="modal-card item-card" role="dialog" aria-modal="true" aria-label="Detalle del platillo">
+    <button class="x" id="itemClose" type="button" aria-label="Cerrar">✕</button>
+    <div id="itemBody" class="item-body"></div>
+    <div class="item-foot">
+      <div class="step">
+        <button type="button" id="itemMenos" aria-label="Uno menos">−</button>
+        <span id="itemQty">1</span>
+        <button type="button" id="itemMas" aria-label="Uno más">+</button>
+      </div>
+      <button type="button" class="primary acc" id="itemAdd">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ventana: pedido enviado -->
+<div class="modal" id="okModal" hidden>
+  <div class="modal-card ok-card" role="dialog" aria-modal="true" aria-labelledby="okTitle">
+    <svg class="ok-check" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="30" fill="var(--wa)"/>
+      <path d="M19 33 l9 9 l17 -19" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h2 id="okTitle">Tu pedido ya está en WhatsApp</h2>
+    <p>Solo falta que toques <strong>Enviar</strong> en WhatsApp. <span id="okBiz"></span> te confirmará por ahí.</p>
+    <p class="ok-sum" id="okSum"></p>
+    <div class="modal-actions">
+      <a class="ghost" id="okAgain" href="#" target="_blank" rel="noopener">No se abrió WhatsApp</a>
+      <button class="primary" id="okNew" type="button">Hacer otro pedido</button>
+    </div>
+    <button class="clear" id="okClose" type="button">Cerrar</button>
+  </div>
+</div>
+
+<!-- Ventana: ¿eres el dueño? -->
+<div class="modal" id="ownerModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ownerTitle">
+    <h2 id="ownerTitle">¿Eres el dueño de este negocio?</h2>
+    <p>Entra a tu panel para cambiar precios, fotos, horarios y cómo se ve tu menú.</p>
+    <div class="modal-actions">
+      <button class="ghost" id="ownerNo" type="button">No, solo quiero pedir</button>
+      <a class="primary" href="admin.html">Sí, entrar</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Firebase (la base de datos). El cliente no necesita el login, solo Firestore. -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="menu.js"></script>
+<script src="comun.js"></script>
+<!-- Para probar sin internet, cambia datos.js por datos-demo.js -->
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
