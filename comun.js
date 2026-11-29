@@ -3,7 +3,7 @@
 // =====================================================================
 
 // Versión del código: cámbiala en cada actualización (y el ?v= en los .html) para saber cuál está en línea
-const VERSION = "29 nov 2026 · 15:00";
+const VERSION = "29 nov 2026 · 15:15";
 
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];

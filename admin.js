@@ -28,6 +28,11 @@
   let qrHecho = false;        // el QR ya se dibujó
 
   const negocio = () => borrador.negocio;
+
+  // Un id único para un platillo: "tamal-de-mole-lq3x9k"
+  let contadorId = 0;
+  const nuevoId = (nombre) => nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) + "-" + Date.now().toString(36) + (contadorId++).toString(36);
   const marca = () => borrador.negocio.marca;
 
   // ---------- Entrar / salir ----------
@@ -401,6 +406,7 @@
           <button type="button" data-act="up" data-i="${i}" ${primero ? "disabled" : ""} aria-label="Subir ${esc(p.nombre)}">↑</button>
           <button type="button" data-act="down" data-i="${i}" ${ultimo ? "disabled" : ""} aria-label="Bajar ${esc(p.nombre)}">↓</button>
         </div>
+        <button class="small-btn" type="button" data-act="dup" data-i="${i}">Duplicar</button>
         <button class="del" type="button" data-act="del" data-i="${i}">Eliminar</button>
       </div>
       ${editorOpciones(p, i)}
@@ -532,9 +538,24 @@
     if (act === "addval") p.opciones[Number(b.dataset.g)].valores.push({ n: "", p: 0 });
     if (act === "delval") p.opciones[Number(b.dataset.g)].valores.splice(Number(b.dataset.v), 1);
 
+    // Duplicar: copia todo (precio, opciones, extras, días, foto) y la pone justo debajo
+    if (act === "dup") {
+      const copia = structuredClone(p);
+      copia.nombre = p.nombre + " (copia)";
+      copia.id = nuevoId(copia.nombre);
+      borrador.menu.splice(i + 1, 0, copia);
+      if (abiertos.has(p.id)) abiertos.add(copia.id);
+      mensaje = `Copiaste "${p.nombre}". Cámbiale el nombre a la copia y guarda.`;
+    }
+
     pintarMenu();
     pintarVistaPrevia();
     marcar(true, mensaje);
+
+    if (act === "dup") { // listo para escribir el nombre nuevo
+      const campo = document.querySelector(`#platillos input[data-i="${i + 1}"][data-f="nombre"]`);
+      if (campo) { campo.scrollIntoView({ block: "center", behavior: "smooth" }); campo.focus(); campo.select(); }
+    }
   });
 
   // Foto de un platillo
@@ -558,8 +579,7 @@
     if ($("a-precio").value === "" || !Number.isFinite(precio) || precio < 0)
       return ($("addErr").textContent = "Escribe un precio válido.");
 
-    const id = nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
-      + "-" + Date.now().toString(36);
+    const id = nuevoId(nombre);
     borrador.menu.push({
       id, cat, nombre, desc: $("a-desc").value.trim(), precio,
       tipo: $("a-tipo").value, color: COLORES[borrador.menu.length % COLORES.length],
