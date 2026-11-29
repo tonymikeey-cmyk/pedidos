@@ -13,6 +13,10 @@ const NEGOCIO = {
   tipoComida: "Tamales",   // para el directorio de negocios
   zona: "",                // colonia o zona, para el directorio
   publico: false,          // true = aparece en el directorio de negocios (tiendas.html)
+  domicilio: true,         // ¿hace envíos a domicilio?
+  recoger: true,           // ¿se puede pasar a recoger al local?
+  tarjeta: false,          // ¿acepta tarjeta? (terminal al entregar o en el local)
+  transferencia: true,     // ¿acepta transferencia? (el efectivo siempre se acepta)
   whatsapp: "",            // 52 + 10 dígitos, ej. "523312345678". Vacío = eliges el contacto al enviar
 
   // "auto" = abre y cierra solo según el horario de abajo

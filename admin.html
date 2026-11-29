@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129-1630">
+<link rel="stylesheet" href="styles.css?v=20261129-1650">
 </head>
 <body class="admin-body">
 
@@ -98,6 +98,19 @@
     <!-- ---------- Datos ---------- -->
     <section class="card" id="datos-card">
       <h2>Datos del negocio</h2>
+      <div class="importante">
+        <span class="imp-tag">IMPORTANTE</span>
+        <strong>Formas de pago que aceptas</strong>
+        <p class="muted">El efectivo siempre se acepta. Tus clientes ven esto antes de pedir.</p>
+        <label class="switch green"><input type="checkbox" id="aceptaTarjeta"><span class="track"><span class="knob"></span></span> Acepto tarjeta (tengo terminal para cobrar al entregar o en mi local)</label>
+        <label class="switch green"><input type="checkbox" id="aceptaTransferencia"><span class="track"><span class="knob"></span></span> Acepto transferencia</label>
+        <p class="imp-res" id="pagoResumen"></p>
+        <hr class="imp-sep">
+        <strong>Formas de entrega</strong>
+        <label class="switch green"><input type="checkbox" id="haceDomicilio"><span class="track"><span class="knob"></span></span> Hago entregas a domicilio</label>
+        <label class="switch green"><input type="checkbox" id="haceRecoger"><span class="track"><span class="knob"></span></span> Se puede pasar a recoger a mi local</label>
+        <p class="imp-res" id="entregaResumen"></p>
+      </div>
       <form id="negocioForm" class="grid2" novalidate>
         <label class="field">Nombre del negocio <input id="n-nombre" type="text"></label>
         <label class="field">WhatsApp (52 + 10 dígitos) <input id="n-whatsapp" type="tel" inputmode="numeric" placeholder="523312345678"></label>
@@ -250,11 +263,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261129-1630"></script>
-<script src="menu.js?v=20261129-1630"></script>
-<script src="comun.js?v=20261129-1630"></script>
+<script src="firebase-config.js?v=20261129-1650"></script>
+<script src="menu.js?v=20261129-1650"></script>
+<script src="comun.js?v=20261129-1650"></script>
 <!-- Para probar sin internet, cambia datos.js por datos-demo.js -->
-<script src="datos.js?v=20261129-1630"></script>
-<script src="admin.js?v=20261129-1630"></script>
+<script src="datos.js?v=20261129-1650"></script>
+<script src="admin.js?v=20261129-1650"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129-1630">
+<link rel="stylesheet" href="styles.css?v=20261129-1650">
 </head>
 <body>
 
@@ -61,19 +61,21 @@
     <div id="lines" class="lines"></div>
 
     <form id="form" class="form" novalidate>
-      <div class="seg" role="radiogroup" aria-label="Tipo de entrega">
-        <label><input type="radio" name="entrega" value="domicilio" checked> A domicilio</label>
-        <label><input type="radio" name="entrega" value="recoger"> Paso a recoger</label>
+      <div class="seg" id="entregaSeg" role="radiogroup" aria-label="Tipo de entrega">
+        <label id="optDomicilio"><input type="radio" name="entrega" value="domicilio" checked> A domicilio</label>
+        <label id="optRecoger"><input type="radio" name="entrega" value="recoger"> Paso a recoger</label>
       </div>
+      <p class="solo-efectivo" id="soloEntrega" hidden></p>
       <label class="field">Tu nombre <span class="req">(obligatorio)</span>
         <input id="nombre" type="text" autocomplete="name" placeholder="Ej. Carlos Pérez">
       </label>
       <label class="field" id="dirWrap">Dirección de entrega <span class="req">(obligatorio)</span>
         <input id="dir" type="text" autocomplete="street-address" placeholder="Calle, número y colonia">
       </label>
-      <label class="field">¿Cómo vas a pagar?
-        <select id="pago"><option>Efectivo</option><option>Transferencia</option></select>
+      <label class="field" id="pagoWrap">¿Cómo vas a pagar?
+        <select id="pago"><option>Efectivo</option></select>
       </label>
+      <p class="solo-efectivo" id="soloEfectivo" hidden>Este negocio acepta <b>solo efectivo</b>.</p>
       <label class="field">Notas (opcional)
         <textarea id="notas" rows="2" placeholder="Ej. sin crema, tocar el timbre"></textarea>
       </label>
@@ -146,11 +148,11 @@
 <!-- Firebase (la base de datos). El cliente no necesita el login, solo Firestore. -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261129-1630"></script>
-<script src="menu.js?v=20261129-1630"></script>
-<script src="comun.js?v=20261129-1630"></script>
+<script src="firebase-config.js?v=20261129-1650"></script>
+<script src="menu.js?v=20261129-1650"></script>
+<script src="comun.js?v=20261129-1650"></script>
 <!-- Para probar sin internet, cambia datos.js por datos-demo.js -->
-<script src="datos.js?v=20261129-1630"></script>
-<script src="app.js?v=20261129-1630"></script>
+<script src="datos.js?v=20261129-1650"></script>
+<script src="app.js?v=20261129-1650"></script>
 </body>
 </html>

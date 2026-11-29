@@ -67,9 +67,11 @@
     if (logo) $("logo").src = logo;
     $("strip").style.display = m.tira ? "" : "none";
 
-    const chips = [negocio.envio ? `Envío ${dinero(negocio.envio)}` : "Envío gratis"];
-    if (negocio.minimo) chips.push(`Mínimo ${dinero(negocio.minimo)} a domicilio`);
-    if (negocio.tiempo) chips.push(`Entrega en ${negocio.tiempo}`);
+    const chips = negocio.domicilio === false ? ["Solo para recoger en el local"]
+      : [negocio.envio ? `Envío ${dinero(negocio.envio)}` : "Envío gratis", ...(negocio.recoger === false ? ["Solo a domicilio"] : [])];
+    chips.push(negocio.tarjeta ? "Aceptamos tarjeta" : negocio.transferencia ? "Efectivo o transferencia" : "Solo efectivo");
+    if (negocio.minimo && negocio.domicilio !== false) chips.push(`Mínimo ${dinero(negocio.minimo)} a domicilio`);
+    if (negocio.tiempo && negocio.domicilio !== false) chips.push(`Entrega en ${negocio.tiempo}`);
     $("chips").innerHTML = chips.map((c) => `<span>${esc(c)}</span>`).join("");
     document.title = "Pedidos " + negocio.nombre;
   }
@@ -220,7 +222,32 @@
     $("bar").classList.toggle("hide", articulos === 0);
   }
 
-  function pintarTodo() { pintarEncabezado(); pintarMenu(); pintarPedido(); guardar(); }
+  // Formas de pago que acepta el negocio (el efectivo siempre)
+  function pintarPagos() {
+    const formas = ["Efectivo", ...(negocio.tarjeta ? ["Tarjeta"] : []), ...(negocio.transferencia ? ["Transferencia"] : [])];
+    if (!formas.includes(estado.pago)) estado.pago = "Efectivo";
+    const etiquetas = { Efectivo: "Efectivo", Tarjeta: "Tarjeta (terminal al entregar o en el local)", Transferencia: "Transferencia" };
+    $("pago").innerHTML = formas.map((f) => `<option value="${f}">${etiquetas[f]}</option>`).join("");
+    $("pago").value = estado.pago;
+    const solo = formas.length === 1;
+    $("pagoWrap").hidden = solo;
+    $("soloEfectivo").hidden = !solo;
+  }
+
+  // Formas de entrega que ofrece el negocio
+  function pintarEntrega() {
+    const dom = negocio.domicilio !== false, rec = negocio.recoger !== false || !dom; // al menos una
+    if (estado.entrega === "domicilio" && !dom) estado.entrega = "recoger";
+    if (estado.entrega === "recoger" && !rec) estado.entrega = "domicilio";
+    $("optDomicilio").hidden = !dom;
+    $("optRecoger").hidden = !rec;
+    $("entregaSeg").hidden = !(dom && rec);
+    $("soloEntrega").hidden = dom && rec;
+    $("soloEntrega").innerHTML = dom ? "Este negocio solo hace <b>entregas a domicilio</b>." : "Este negocio es <b>solo para recoger en el local</b>.";
+    document.querySelector(`input[name="entrega"][value="${estado.entrega}"]`).checked = true;
+  }
+
+  function pintarTodo() { pintarEncabezado(); pintarPagos(); pintarEntrega(); pintarMenu(); pintarPedido(); guardar(); }
 
   // ---------- 8. Aviso pequeño ("Agregado: ...") ----------
   let reloj = null;
@@ -397,7 +424,8 @@
 
   $("nombre").value = estado.nombre;
   $("dir").value = estado.dir;
-  $("pago").value = estado.pago;
+  pintarPagos();
+  pintarEntrega();
   $("notas").value = estado.notas;
   document.querySelector(`input[name="entrega"][value="${estado.entrega === "recoger" ? "recoger" : "domicilio"}"]`).checked = true;
 

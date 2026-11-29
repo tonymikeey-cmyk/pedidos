@@ -195,7 +195,35 @@
   function pintarDatos() {
     for (const f of CAMPOS) $("n-" + f).value = negocio()[f] ?? "";
     $("publico").checked = !!negocio().publico;
+    $("aceptaTarjeta").checked = !!negocio().tarjeta;
+    $("aceptaTransferencia").checked = !!negocio().transferencia;
+    $("haceDomicilio").checked = negocio().domicilio !== false;
+    $("haceRecoger").checked = negocio().recoger !== false;
+    resumenPagos();
+    resumenEntrega();
   }
+  function resumenEntrega() {
+    const n = negocio(), dom = n.domicilio !== false, rec = n.recoger !== false;
+    $("entregaResumen").textContent = "Tus clientes verán: " + (dom && rec ? "A domicilio o para recoger" : dom ? "SOLO A DOMICILIO" : "SOLO PARA RECOGER");
+  }
+  for (const [id, campo, otro] of [["haceDomicilio", "domicilio", "haceRecoger"], ["haceRecoger", "recoger", "haceDomicilio"]])
+    $(id).addEventListener("change", (e) => {
+      if (!e.target.checked && !$(otro).checked) { // no se pueden apagar las dos
+        e.target.checked = true;
+        marcar(hayCambios, "Necesitas al menos una forma de entrega: a domicilio o para recoger.");
+        return;
+      }
+      negocio()[campo] = e.target.checked;
+      resumenEntrega();
+      marcar(true);
+    });
+  function resumenPagos() {
+    const n = negocio();
+    $("pagoResumen").textContent = "Tus clientes verán: " + (n.tarjeta && n.transferencia ? "Efectivo, tarjeta o transferencia"
+      : n.tarjeta ? "Efectivo o tarjeta" : n.transferencia ? "Efectivo o transferencia" : "SOLO EFECTIVO");
+  }
+  for (const [id, campo] of [["aceptaTarjeta", "tarjeta"], ["aceptaTransferencia", "transferencia"]])
+    $(id).addEventListener("change", (e) => { negocio()[campo] = e.target.checked; resumenPagos(); marcar(true); });
   $("publico").addEventListener("change", (e) => {
     negocio().publico = e.target.checked;
     marcar(true, e.target.checked ? "Tu negocio aparecerá en el directorio al guardar." : "Tu negocio ya no aparecerá en el directorio al guardar.");
