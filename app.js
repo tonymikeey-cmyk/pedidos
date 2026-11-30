@@ -73,6 +73,8 @@
     if (negocio.minimo && negocio.domicilio !== false) chips.push(`Mínimo ${dinero(negocio.minimo)} a domicilio`);
     if (negocio.tiempo && negocio.domicilio !== false) chips.push(`Entrega en ${negocio.tiempo}`);
     $("chips").innerHTML = chips.map((c) => `<span>${esc(c)}</span>`).join("");
+    $("dudas").hidden = !/^\d{12}$/.test(negocio.whatsapp || "");
+    if (!$("dudas").hidden) $("dudas").href = `https://wa.me/${negocio.whatsapp}?text=${encodeURIComponent("Hola, tengo una pregunta sobre su menú:")}`;
     document.title = "Pedidos " + negocio.nombre;
   }
 
@@ -112,18 +114,32 @@
       <div class="ctrl">${control(p)}</div>
     </article>`;
 
+  const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   let observador = null, diaPintado = -1;
   function pintarMenu() {
     // Los platillos de "solo ciertos días" van arriba, en "Hoy"; los de otros días no se muestran
     diaPintado = new Date().getDay();
     const visibles = menu.filter((p) => disponibleHoy(p));
+    $("buscador").hidden = visibles.length < 8;   // la búsqueda solo aparece en menús largos
+    const st = estadoHorario(negocio);
+    const avisoCerrado = st.abierto ? "" : `<div class="cerrado-banner"><strong>Cerrado ahora.</strong> ${esc(st.abre || "")}${st.abre ? "." : ""} Puedes ver el menú y armar tu pedido para cuando abramos.</div>`;
+
+    // Buscando: una sola lista con lo que coincide
+    const q = norm($("buscarPlato").value.trim());
+    if (q) {
+      const hay = visibles.filter((p) => q.split(/\s+/).every((w) => norm(p.nombre + " " + p.desc + " " + p.cat).includes(w)));
+      $("cats").innerHTML = "";
+      $("menu").innerHTML = avisoCerrado + `<section id="cat-res"><h2>Resultados <small class="res-n">${hay.length}</small></h2>
+        <div class="items">${hay.map(tarjeta).join("") || `<p class="empty">No encontramos "${esc($("buscarPlato").value.trim())}" en el menú.</p>`}</div></section>`;
+      return;
+    }
     const deHoy = visibles.filter(esDelDia);
     const normales = visibles.filter((p) => !esDelDia(p));
     const cats = negocio.categorias.filter((c) => normales.some((p) => p.cat === c));
 
     $("cats").innerHTML = (deHoy.length ? `<button type="button" data-cat="cat-hoy">Hoy</button>` : "")
       + cats.map((c, i) => `<button type="button" data-cat="cat-${i}">${esc(c)}</button>`).join("");
-    $("menu").innerHTML = (deHoy.length ? `
+    $("menu").innerHTML = avisoCerrado + (((deHoy.length ? `
       <section id="cat-hoy" class="hoy">
         <h2>Hoy <small>Especial del ${esc(DIAS[diaPintado].toLowerCase())}</small></h2>
         <div class="items">${deHoy.map(tarjeta).join("")}</div>
@@ -132,7 +148,7 @@
       <section id="cat-${i}">
         <h2>${esc(c)}</h2>
         <div class="items">${normales.filter((p) => p.cat === c).map(tarjeta).join("")}</div>
-      </section>`).join("") || `<p class="empty">Este negocio todavía no tiene platillos.</p>`;
+      </section>`).join("")) || `<p class="empty">Este negocio todavía no tiene platillos.</p>`);
 
     // Ilumina la categoría que estás viendo
     if (observador) observador.disconnect();
@@ -247,7 +263,48 @@
     document.querySelector(`input[name="entrega"][value="${estado.entrega}"]`).checked = true;
   }
 
-  function pintarTodo() { pintarEncabezado(); pintarPagos(); pintarEntrega(); pintarMenu(); pintarPedido(); guardar(); }
+  // ---------- "¿Lo mismo que la última vez?" ----------
+  const LLAVE_ULTIMO = "ultimo-pedido-" + negocioSlug;
+  let repetirCerrado = false;
+  function lineasDelUltimo() {
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem(LLAVE_ULTIMO) || "null"); } catch (e) {}
+    if (!u || !Array.isArray(u.carrito)) return [];
+    return u.carrito.filter((l) => { const p = buscar(l.id); return p && !p.agotado && disponibleHoy(p) && l.cant > 0 && selValida(p, l.sel); });
+  }
+  function pintarRepetir() {
+    const lineas = lineasDelUltimo();
+    const ver = !repetirCerrado && !MODO_DEMO && lineas.length > 0 && estado.carrito.length === 0;
+    $("repetir").hidden = !ver;
+    if (!ver) return;
+    const txt = lineas.map((l) => `${l.cant}x ${buscar(l.id).nombre}${nombreSel(buscar(l.id), l.sel) ? ` (${nombreSel(buscar(l.id), l.sel)})` : ""}`);
+    $("repetirTxt").textContent = txt.slice(0, 3).join(", ") + (txt.length > 3 ? ` y ${txt.length - 3} más` : "");
+  }
+  $("repetirSi").addEventListener("click", () => {
+    estado.carrito = structuredClone(lineasDelUltimo());
+    pintarTodo();
+    aviso("Listo: agregamos tu pedido de la última vez");
+    if (innerWidth < 900) abrirPedido();
+  });
+  $("repetirNo").addEventListener("click", () => { repetirCerrado = true; pintarRepetir(); });
+
+  // ---------- Animación al agregar al pedido ----------
+  function saltito() {
+    for (const el of [$("openCart"), document.querySelector("#totals .big")]) {
+      if (!el) continue;
+      el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+    }
+  }
+
+  // ---------- Buscar y compartir ----------
+  $("buscarPlato").addEventListener("input", () => pintarMenu());
+  $("compartir").addEventListener("click", async () => {
+    const r = await compartirEnlace(negocio.nombre, location.href);
+    if (r === "copiado") aviso("Enlace copiado. Pégalo donde quieras compartirlo.");
+    else if (r === "error") aviso("No se pudo compartir. Copia la dirección de arriba.");
+  });
+
+  function pintarTodo() { pintarEncabezado(); pintarPagos(); pintarEntrega(); pintarMenu(); pintarPedido(); pintarRepetir(); guardar(); }
 
   // ---------- 8. Aviso pequeño ("Agregado: ...") ----------
   let reloj = null;
@@ -342,6 +399,7 @@
     if (l) l.cant += cant; else estado.carrito.push({ k, id: p.id, cant, sel: structuredClone(sel) });
     cerrarModales();
     pintarTodo();
+    saltito();
     const extras = nombreSel(p, sel);
     aviso(`Agregado: ${cant}x ${p.nombre}${extras ? ` (${extras})` : ""}`);
   });
@@ -363,7 +421,8 @@
       if (l.cant <= 0) estado.carrito = estado.carrito.filter((x) => x !== l);
     }
     $("err").textContent = "";
-    pintarMenu(); pintarPedido(); guardar();
+    pintarMenu(); pintarPedido(); pintarRepetir(); guardar();
+    if (a === "mas") saltito();
   }
 
   // Mantener presionado + o −: después de un momento, sigue sumando solo
@@ -454,6 +513,7 @@
     }
     const enlace = enlaceWhatsApp();
     $("send").href = enlace;
+    try { localStorage.setItem(LLAVE_ULTIMO, JSON.stringify({ carrito: calcular().lineas.map(({ k, id, cant, sel }) => ({ k, id, cant, sel })), fecha: hoyISO() })); } catch (err) {}
     const { total } = calcular();
     $("okBiz").textContent = negocio.nombre;
     $("okSum").textContent = `Total: ${dinero(total)}` +
@@ -481,6 +541,18 @@
   for (const id of ["itemModal", "okModal", "ownerModal"])
     $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarModales(); });
+
+  // Modo "prueba" (dentro de demo.html): la página demo le manda nombre, colores y precios en vivo
+  if (MODO_DEMO && new URLSearchParams(location.search).has("prueba")) {
+    $("ownerBtn").hidden = true;
+    $("compartir").hidden = true;
+    window.addEventListener("message", (e) => {
+      if (e.source !== window.parent || e.origin !== location.origin || !e.data || e.data.tipo !== "prueba") return;
+      ({ negocio, menu } = normalizar(e.data.datos));
+      pintarTodo();
+    });
+    window.parent.postMessage({ tipo: "prueba-lista" }, location.origin);
+  }
 
   // Cuando el dueño guarda cambios, el menú del cliente se actualiza solo
   escucharCambios((nuevos) => {

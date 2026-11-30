@@ -72,6 +72,21 @@
       cobroGuardado: "Cobro guardado", noGuardo: "No se pudo guardar. Revisa tu acceso.",
       noReportes: "No se pudieron cargar los reportes.", sinReportes: "No hay reportes. Todo en orden.", sinNegocio: "Sin negocio",
       estabaHaciendo: "Estaba haciendo", resuelto: "Marcar como resuelto", reporteResuelto: "Reporte resuelto", noBorroRep: "No se pudo borrar el reporte.",
+      exportar: "Descargar pagos", tutorial: "Tutorial", sinPagos: "Todavía no hay pagos para descargar.", descargado: "Listo: se descargó el archivo de pagos",
+      recordar: "Recordar pago por WhatsApp", sinRed: "Sin internet: los cambios no se guardan hasta que vuelva la conexión.",
+      msgRecordar: (nombre, monto, f) => `Hola, le escribo de Pedidos por WhatsApp. Le recuerdo que el pago de ${monto} de ${nombre} ${f}. Cualquier duda, aquí estoy. ¡Gracias!`,
+      vencePasado: (f) => `venció el ${f}`, venceFuturo: (f) => `vence el ${f}`,
+      csvCols: ["Negocio", "Fecha", "Monto", "Método", "Nota"],
+      tour: [
+        ["Tu panel de control", "Desde aquí ves todos los negocios, quién te ha pagado y quién va atrasado. Solo los administradores pueden entrar."],
+        ["El resumen", "Cuántos negocios tienes, cuánto has cobrado este mes y cuántos van atrasados o por vencer."],
+        ["Los negocios", "Busca o filtra (Atrasados, Por vencer…) y toca uno para ver sus detalles."],
+        ["El detalle", "Aquí registras pagos, ves el historial, pausas un menú y configuras la cuota. Si el contacto tiene teléfono, aparece un botón para recordarle el pago por WhatsApp."],
+        ["Reportes de errores", "Lo que te reportan los dueños desde «Reportar un error» llega aquí."],
+        ["Descargar pagos", "Baja todos los pagos en un archivo que abre en Excel o Google Sheets."],
+        ["Idioma", "Cambia el panel entre español e inglés cuando quieras."],
+      ],
+      tourBotones: { atras: "Atrás", siguiente: "Siguiente", terminar: "¡Listo!", saltar: "Saltar tutorial", de: "de" },
     },
     en: {
       titulo: "Control panel", soloAdmins: "Administrators only.", correo: "Email", clave: "Password",
@@ -119,6 +134,19 @@
       cobroGuardado: "Billing saved", noGuardo: "Couldn't save. Check your access.",
       noReportes: "Couldn't load the reports.", sinReportes: "No reports. All good.", sinNegocio: "No business",
       estabaHaciendo: "Was doing", resuelto: "Mark as resolved", reporteResuelto: "Report resolved", noBorroRep: "Couldn't delete the report.",
+      exportar: "Download payments", tutorial: "Tutorial", sinPagos: "There are no payments to download yet.", descargado: "Done: the payments file was downloaded",
+      recordar: "Send a WhatsApp reminder", sinRed: "No internet: changes won't save until the connection comes back.",
+      csvCols: ["Business", "Date", "Amount", "Method", "Note"],
+      tour: [
+        ["Your control panel", "Here you see every business, who has paid you and who is behind. Only admins can get in."],
+        ["The summary", "How many businesses you have, how much you collected this month, and how many are late or due soon."],
+        ["The businesses", "Search or filter (Late, Due soon…) and tap one to see its details."],
+        ["The details", "Record payments, see the history, pause a menu and set the fee here. If the contact has a phone number, a button appears to send a payment reminder on WhatsApp (the message goes out in Spanish)."],
+        ["Bug reports", "What owners send from “Report a bug” shows up here."],
+        ["Download payments", "Get every payment in a file that opens in Excel or Google Sheets."],
+        ["Language", "Switch the panel between Spanish and English any time."],
+      ],
+      tourBotones: { atras: "Back", siguiente: "Next", terminar: "Done!", saltar: "Skip tutorial", de: "of" },
     },
   };
   // Errores de inicio de sesión (vienen en español desde datos.js)
@@ -129,7 +157,7 @@
   };
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  let idioma = "es";
+  let idioma = "es", bannerRed = null;
   try { if (localStorage.getItem("idioma-control") === "en") idioma = "en"; } catch (e) {}
   const t = (k, ...x) => { const v = TXT[idioma][k] ?? TXT.es[k] ?? k; return typeof v === "function" ? v(...x) : v; };
   const fecha = (iso) => {
@@ -147,6 +175,7 @@
     for (const el of document.querySelectorAll("[data-t-ph]")) { el.placeholder = t(el.dataset.tPh); el.setAttribute("aria-label", t(el.dataset.tPh)); }
     $("idioma").textContent = t("otroIdioma");
     $("version").textContent = t("version") + " " + VERSION;
+    if (bannerRed) bannerRed.textContent = t("sinRed");
   }
   $("idioma").addEventListener("click", () => {
     idioma = idioma === "es" ? "en" : "es";
@@ -166,7 +195,43 @@
     if (!(await esAdministrador())) { pantalla("denegado"); return; }
     pantalla("panel");
     await cargarTodo();
+    if (!tourVisto("tour-control")) setTimeout(tutorial, 600);
   }
+
+  // =================================================================
+  //  TUTORIAL, DESCARGAR PAGOS, SIN INTERNET
+  // =================================================================
+  function tutorial() {
+    if ($("panel").hidden) return;
+    const pasosEl = [null, "#tiles", "#lista", "#detalle", "#reportes-card", "#exportar", "#idioma"];
+    iniciarTour({
+      clave: "tour-control",
+      textos: t("tourBotones"),
+      pasos: t("tour").map(([titulo, texto], k) => ({ el: pasosEl[k], titulo, texto })),
+    });
+  }
+  $("tourBtn").addEventListener("click", tutorial);
+
+  $("exportar").addEventListener("click", () => {
+    if (!pagos.length) { aviso(t("sinPagos")); return; }
+    const celda = (v) => {
+      let s = String(v ?? "");
+      if (/^[=+\-@]/.test(s)) s = "'" + s;                 // que Excel no lo tome como fórmula
+      return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const nombreDe = (slug) => (negocios.find((n) => n.slug === slug) || {}).nombre || slug;
+    const filas = [...pagos].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)))
+      .map((p) => [nombreDe(p.negocio), p.fecha, Number(p.monto) || 0, metodoTxt(p.metodo), p.nota || ""].map(celda).join(","));
+    const csv = "\uFEFF" + [t("csvCols").map(celda).join(","), ...filas].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `pagos-${hoyISO()}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    aviso(t("descargado"));
+  });
+
+  bannerRed = vigilarConexion(t("sinRed"));
 
   $("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -360,6 +425,18 @@
     return `<div class="scroll"><table class="ctl-tabla stack"><thead><tr><th>${t("hFecha")}</th><th>${t("hMonto")}</th><th>${t("hMetodo")}</th><th>${t("hCobertura")}</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>`;
   }
 
+  // Botón de WhatsApp para recordar el pago (si el contacto trae un teléfono de 10 dígitos)
+  function enlaceRecordar(n, c, e) {
+    const d = String(c.contacto || "").replace(/\D/g, "");
+    const tel = d.length === 10 ? "52" + d : d.length === 12 && d.startsWith("52") ? d : d.length === 13 && d.startsWith("521") ? "52" + d.slice(3) : "";
+    if (!tel || e.sinConfig || !fechaValida(e.vence)) return "";
+    if (!(e.saldo > 0 || e.dias <= 5)) return "";
+    const monto = dinero(e.saldo > 0 ? e.saldo : e.cuota);
+    const cuando = e.dias < 0 ? TXT.es.vencePasado(fechaBonita(e.vence)) : TXT.es.venceFuturo(fechaBonita(e.vence));
+    const texto = TXT.es.msgRecordar(n.nombre, monto, cuando);   // el mensaje siempre va en español
+    return `<a class="ctl-recordar" href="https://wa.me/${tel}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">${t("recordar")}</a>`;
+  }
+
   function pintarDetalle() {
     const n = negocios.find((x) => x.slug === elegido);
     if (!n) { $("detalle").innerHTML = `<p class="muted">${t("elige")}</p>`; return; }
@@ -384,6 +461,7 @@
         ${etiqueta(e.estado === "sin" && n.pausado ? "pausado" : e.estado)}
       </div>
       ${c.contacto ? `<p class="muted">${t("contacto")}: ${esc(c.contacto)}</p>` : ""}
+      ${enlaceRecordar(n, c, e)}
       ${resumen}
 
       <div class="ctl-pausa">

@@ -8,16 +8,7 @@
 
   const COLORES = ["#6f9e34", "#b8321e", "#e8839f", "#f2c230", "#5a2a1a", "#4f7a2a"];
   // Cada estilo cambia colores Y la letra de los títulos, para que se sientan distintos
-  const ESTILOS = [
-    { nombre: "Maíz",       porDefecto: true,  principal: "#cdb26c", acento: "#8f3f2b", fondo: "#e8e2d7", fuente: "baloo",    tira: true },
-    { nombre: "Taquería",   porDefecto: false, principal: "#1b4332", acento: "#d62828", fondo: "#f1ede4", fuente: "bebas",    tira: false },
-    { nombre: "Mariscos",   porDefecto: false, principal: "#0b3c5d", acento: "#d9480f", fondo: "#e9eef0", fuente: "poppins",  tira: false },
-    { nombre: "Pastelería", porDefecto: false, principal: "#f9d5dd", acento: "#9d174d", fondo: "#f3eaec", fuente: "pacifico", tira: false },
-    { nombre: "Cafetería",  porDefecto: false, principal: "#2c1810", acento: "#9c5f2a", fondo: "#ece4d9", fuente: "playfair", tira: false },
-    { nombre: "Noche",      porDefecto: false, principal: "#111111", acento: "#ffc53d", fondo: "#18181b", fuente: "bebas",    tira: false },
-    { nombre: "Huerta",     porDefecto: false, principal: "#d6e2cf", acento: "#2f6b3a", fondo: "#eef0ea", fuente: "poppins",  tira: false },
-    { nombre: "Sencillo",   porDefecto: false, principal: "#f4f3f0", acento: "#111111", fondo: "#e6e5e1", fuente: "poppins",  tira: false },
-  ];
+  const ESTILOS = ESTILOS_LISTOS;
 
   let guardado = null;        // lo último que se guardó
   let borrador = null;        // lo que el dueño está editando
@@ -43,7 +34,7 @@
 
   // Muestra solo una pantalla: "login", "crear" o "panel"
   function pantalla(cual) {
-    for (const id of ["login", "crear", "panel"]) $(id).hidden = id !== cual;
+    for (const id of ["cargando", "login", "crear", "panel"]) $(id).hidden = id !== cual;
   }
 
   async function mostrar() {
@@ -113,14 +104,23 @@
       ? `Tu próximo pago vence el ${fechaBonita(v)}${dias === 0 ? " (hoy)" : ` (en ${dias} día${dias === 1 ? "" : "s"})`}.`
       : `Tu pago venció el ${fechaBonita(v)}. Tu menú se pausará el ${fechaBonita(sumarDias(guardado.activoHasta, 1))} si no se registra el pago.`;
     qrHecho = false;
+    $("buscaPlato").value = "";
     pintarTodo();
-    marcar(false);
+    marcar(false, undefined, true);
+    revisarBorradorLocal();
+    // Tutorial: la primera vez, o si llegaste con #tutorial desde "Pagos y ayuda"
+    if (location.hash === "#tutorial" || !tourVisto("tour-panel")) {
+      if (location.hash === "#tutorial") history.replaceState(null, "", location.pathname + location.search);
+      setTimeout(tutorial, 700);
+    }
   }
 
   function marcarSinCambios() { hayCambios = false; }
 
-  function marcar(cambio, mensaje) {
+  function marcar(cambio, mensaje, sinBorradorLocal) {
     hayCambios = cambio;
+    if (!sinBorradorLocal) { if (cambio) guardarBorradorLocal(); else borrarBorradorLocal(); }
+    pintarPasos();
     $("saveBar").classList.toggle("dirty", cambio);
     $("saveMsg").textContent = mensaje || (cambio ? "Tienes cambios sin guardar" : "Todo guardado");
     $("save").disabled = !cambio;
@@ -128,9 +128,194 @@
     $("espacio").textContent = (JSON.stringify(borrador).length / 1e6).toFixed(2) + " MB";
   }
 
+  // =================================================================
+  //  CAMBIOS SIN GUARDAR: se respaldan en este navegador por si se cierra la página
+  // =================================================================
+  const llaveBorrador = () => "borrador-" + negocioSlug;
+  function guardarBorradorLocal() {
+    try { localStorage.setItem(llaveBorrador(), JSON.stringify({ negocio: borrador.negocio, menu: borrador.menu })); } catch (e) {}
+  }
+  function borrarBorradorLocal() { try { localStorage.removeItem(llaveBorrador()); } catch (e) {} }
+  let borradorLocal = null;
+  function revisarBorradorLocal() {
+    borradorLocal = null;
+    try { borradorLocal = JSON.parse(localStorage.getItem(llaveBorrador()) || "null"); } catch (e) {}
+    const distinto = borradorLocal && JSON.stringify({ negocio: borradorLocal.negocio, menu: borradorLocal.menu })
+      !== JSON.stringify({ negocio: guardado.negocio, menu: guardado.menu });
+    $("recupera").hidden = !distinto;
+    if (!distinto) borrarBorradorLocal();
+  }
+  $("recuperaSi").addEventListener("click", () => {
+    if (!borradorLocal) return;
+    borrador = { ...structuredClone(guardado), ...normalizar(borradorLocal) };
+    $("recupera").hidden = true;
+    pintarTodo();
+    marcar(true, "Recuperaste tus cambios. Revísalos y toca Guardar.");
+  });
+  $("recuperaNo").addEventListener("click", () => { borrarBorradorLocal(); $("recupera").hidden = true; });
+
+  // =================================================================
+  //  HOY: abrir/cerrar y agotados, con guardado al instante
+  // =================================================================
+  async function cambioInmediato(aplicar, mensaje) {
+    if (!guardado) return;
+    const respaldo = structuredClone(guardado);
+    aplicar(guardado);
+    aplicar(borrador);
+    pintarHoy(); pintarEstado(); pintarMenu(); pintarVistaPrevia();
+    const ok = await guardarDatos(guardado);
+    if (!ok) {
+      guardado = respaldo;                       // no se pudo: queda como cambio pendiente
+      marcar(true, ultimoErrorDatos || "No se pudo guardar. Toca Guardar cambios para intentar otra vez.");
+      pintarHoy();
+      return;
+    }
+    marcar(hayCambios, hayCambios ? undefined : "Todo guardado", true);
+    if (hayCambios) guardarBorradorLocal();
+    avisoConBoton(mensaje, null, null, 2600);
+  }
+
+  function pintarHoy() {
+    if (!guardado) return;
+    const n = guardado.negocio, st = estadoHorario(n);
+    $("hoyTxt").textContent = st.texto;
+    $("hoyDot").classList.toggle("closed", !st.abierto);
+    for (const b of $("hoyModos").children) b.classList.toggle("on", b.dataset.modo === n.modo);
+    const orden = n.categorias || [];
+    const lista = [...guardado.menu].sort((a, b) => orden.indexOf(a.cat) - orden.indexOf(b.cat));
+    $("hoyChips").innerHTML = lista.length
+      ? lista.map((p) => `<button type="button" class="hoy-chip${p.agotado ? " agot" : ""}" data-agota="${esc(p.id)}" aria-pressed="${!!p.agotado}">${esc(p.nombre)}</button>`).join("")
+      : `<p class="muted">Cuando agregues platillos, aparecerán aquí.</p>`;
+  }
+
+  $("hoyModos").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-modo]");
+    if (!b || !guardado || guardado.negocio.modo === b.dataset.modo) return;
+    const modo = b.dataset.modo;
+    cambioInmediato((d) => { d.negocio.modo = modo; },
+      modo === "cerrado" ? "Listo: cerraste los pedidos" : modo === "abierto" ? "Listo: tus pedidos están abiertos" : "Listo: abre y cierra según tu horario");
+  });
+
+  $("hoyChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-agota]");
+    if (!b || !guardado) return;
+    const id = b.dataset.agota;
+    const p = guardado.menu.find((x) => x.id === id);
+    if (!p) return;
+    const nuevo = !p.agotado;
+    cambioInmediato((d) => { const x = d.menu.find((y) => y.id === id); if (x) x.agotado = nuevo; },
+      nuevo ? `"${p.nombre}" está agotado` : `"${p.nombre}" ya se puede pedir`);
+  });
+
+  // =================================================================
+  //  PRIMEROS PASOS
+  // =================================================================
+  const llaveVisto = (k) => `visto-${k}-${negocioSlug}`;
+  const visto = (k) => { try { return localStorage.getItem(llaveVisto(k)) === "1"; } catch (e) { return false; } };
+  const marcarVisto = (k) => { try { localStorage.setItem(llaveVisto(k), "1"); } catch (e) {} };
+  const PASOS_INICIO = [
+    { id: "nombre", texto: "Ponle nombre a tu negocio", ir: "#n-nombre",
+      hecho: (n) => !!n.nombre.trim() && !["mi negocio", "tu negocio"].includes(n.nombre.trim().toLowerCase()) },
+    { id: "whats", texto: "Agrega tu WhatsApp para recibir pedidos", ir: "#n-whatsapp", hecho: (n) => /^\d{12}$/.test(n.whatsapp || "") },
+    { id: "platos", texto: "Agrega al menos 3 platillos", ir: "#a-cat", hecho: (n, m) => m.length >= 3 },
+    { id: "foto", texto: "Sube una foto de tu comida", ir: "#platillos [data-act=foto]", hecho: (n, m) => m.some((p) => p.foto) },
+    { id: "estilo", texto: "Elige un estilo o sube tu logo", ir: "#apariencia-card", hecho: (n) => !n.marca.porDefecto || !!n.marca.logo },
+    { id: "pagos", texto: "Revisa cómo te pagan y cómo entregas", ir: "#datos-card .importante", hecho: () => visto("pagos") },
+    { id: "compartir", texto: "Comparte tu menú: copia tu enlace o imprime tu QR", ir: "#qr-card", hecho: () => visto("compartir") },
+  ];
+  function pintarPasos() {
+    if (!borrador) return;
+    let oculto = false;
+    try { oculto = localStorage.getItem("pasos-ocultos-" + negocioSlug) === "1"; } catch (e) {}
+    const hechos = PASOS_INICIO.map((p) => p.hecho(borrador.negocio, borrador.menu));
+    const total = hechos.filter(Boolean).length;
+    $("pasos-card").hidden = oculto;
+    $("pasosBarra").style.width = Math.round((total / PASOS_INICIO.length) * 100) + "%";
+    $("pasosTxt").textContent = total === PASOS_INICIO.length
+      ? "¡Tu menú está completo! Ya puedes ocultar esta lista."
+      : `Llevas ${total} de ${PASOS_INICIO.length}.${hayCambios ? " Recuerda guardar tus cambios." : ""}`;
+    $("pasosLista").innerHTML = PASOS_INICIO.map((p, k) => `<li class="${hechos[k] ? "hecho" : ""}">
+      <button type="button" data-paso="${p.id}"><span class="ck">${hechos[k] ? "✓" : ""}</span><span>${esc(p.texto)}</span><span class="ir">${hechos[k] ? "" : "Ir →"}</span></button></li>`).join("");
+  }
+  // Llevar a la parte de la página donde se hace cada paso
+  function irA(selector) {
+    const el = document.querySelector(selector);
+    if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    el.classList.remove("resaltar"); void el.offsetWidth; el.classList.add("resaltar");
+    if (el.matches("input, select, textarea")) setTimeout(() => el.focus({ preventScroll: true }), 400);
+  }
+  $("pasosLista").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-paso]");
+    if (!b) return;
+    const p = PASOS_INICIO.find((x) => x.id === b.dataset.paso);
+    if (p.id === "pagos") { marcarVisto("pagos"); pintarPasos(); }
+    irA(p.ir);
+  });
+  $("pasosOcultar").addEventListener("click", () => {
+    try { localStorage.setItem("pasos-ocultos-" + negocioSlug, "1"); } catch (e) {}
+    pintarPasos();
+  });
+
+  // =================================================================
+  //  TUTORIAL
+  // =================================================================
+  function tutorial() {
+    if (!$("panel") || $("panel").hidden) return;
+    iniciarTour({
+      clave: "tour-panel",
+      pasos: [
+        { el: null, titulo: "¡Bienvenido a tu panel!", texto: "Aquí controlas todo tu menú, desde tu celular o tu computadora. Te enseño lo básico en un minuto." },
+        { el: "#hoy-card", titulo: "Lo de todos los días", texto: "Abre o cierra tus pedidos y marca lo que se te acabó con un solo toque. Esto se guarda solo, al instante." },
+        { el: "#pasos-card", titulo: "Tu lista para empezar", texto: "Sigue estos pasos para dejar tu menú completo. Toca cualquiera y te llevo a donde se hace." },
+        { el: "#estado-card", titulo: "Tu horario", texto: "Pon a qué hora abres y cierras cada día. Con «Según mi horario», tu menú abre y cierra solo." },
+        { el: "#datos-card .importante", titulo: "Cómo te pagan y cómo entregas", texto: "Muy importante: di si aceptas tarjeta o transferencia, y si haces envíos o solo para recoger. Tus clientes lo ven antes de pedir." },
+        { el: "#n-whatsapp", titulo: "Tu WhatsApp", texto: "Aquí te llegan los pedidos. Escribe tus 10 dígitos, como normalmente das tu número." },
+        { el: "#apariencia-card", titulo: "Cómo se ve tu menú", texto: "Elige un estilo listo o tus propios colores, tu logo y un fondo. Ves cómo queda en la vista previa." },
+        { el: "#addForm", titulo: "Agregar platillos", texto: "Escribe la categoría, el nombre y el precio. El dibujo se elige solo según el nombre, y después puedes subir una foto real." },
+        { el: "#platillos .arow", titulo: "Cada platillo", texto: "Cambia nombre, precio y foto aquí mismo. «Agotado» lo pone en gris, los días sirven para promociones y «Duplicar» copia todo." },
+        { el: "#platillos .opts summary", titulo: "Tamaños y extras", texto: "Agrega opciones como chico o grande, o «elige 2 ingredientes». Cada opción puede costar de más." },
+        { el: "#saveBar", titulo: "No olvides guardar", texto: "Lo que cambias no llega a tus clientes hasta que tocas «Guardar cambios» (en computadora también sirve Ctrl+S)." },
+        { el: "#qr-card", titulo: "Comparte tu menú", texto: "Copia tu enlace para tus estados de WhatsApp e imprime tu código QR para el mostrador o las bolsas." },
+        { el: "#ayudaLink", titulo: "¿Dudas?", texto: "En «Pagos y ayuda» hay guías rápidas, la información de tu plan y un botón para reportar errores." },
+        { el: "#tourBtn", titulo: "¡Eso es todo!", texto: "Puedes volver a ver este tutorial cuando quieras con este botón." },
+      ],
+    });
+  }
+  $("tourBtn").addEventListener("click", tutorial);
+
+  // Ctrl+S (o Cmd+S) guarda
+  addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && !$("panel").hidden) {
+      e.preventDefault();
+      if (!$("save").disabled) $("save").click();
+    }
+  });
+
+  // Buscar platillos en la lista
+  function filtrarPlatillos() {
+    const q = $("buscaPlato").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    let alguno = false;
+    for (const cat of $("platillos").querySelectorAll(".acat")) {
+      let enCat = 0;
+      for (const fila of cat.querySelectorAll(".arow")) {
+        const nombre = (fila.querySelector('[data-f="nombre"]')?.value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const ve = !q || nombre.includes(q);
+        fila.hidden = !ve;
+        if (ve) enCat++;
+      }
+      cat.hidden = !enCat;
+      if (enCat) alguno = true;
+    }
+    $("buscaVacio").hidden = !q || alguno;
+  }
+  $("buscaPlato").addEventListener("input", filtrarPlatillos);
+
+  vigilarConexion();
+
   function pintarTodo() {
     $("panelTitle").textContent = negocio().nombre || "Mi negocio";
-    pintarEstado(); pintarHorario(); pintarDatos(); pintarApariencia(); pintarMenu(); pintarQR();
+    pintarEstado(); pintarHorario(); pintarDatos(); pintarApariencia(); pintarMenu(); pintarQR(); pintarHoy(); pintarPasos();
   }
 
   // =================================================================
@@ -191,9 +376,22 @@
   // =================================================================
   //  DATOS DEL NEGOCIO
   // =================================================================
+  // Mensaje debajo del WhatsApp: ¿está bien escrito?
+  function pintarWa(w) {
+    const h = $("waHint");
+    if (!w) { h.textContent = "Escribe tus 10 dígitos."; h.className = "hint"; return; }
+    if (/^52\d{10}$/.test(w)) { h.textContent = "✓ Los pedidos llegarán al " + w.slice(2).replace(/(\d{2})(\d{4})(\d{4})/, "$1 $2 $3"); h.className = "hint ok"; return; }
+    const d = w.length > 10 && w.startsWith("52") ? w.slice(2) : w;
+    const faltan = 10 - d.length;
+    h.textContent = faltan > 0 ? `Faltan ${faltan} dígito${faltan === 1 ? "" : "s"}.` : "Sobran dígitos: escribe solo tus 10 números.";
+    h.className = "hint mal";
+  }
   const CAMPOS = ["nombre", "descripcion", "envio", "minimo", "tiempo", "whatsapp", "tipoComida", "zona"];
   function pintarDatos() {
     for (const f of CAMPOS) $("n-" + f).value = negocio()[f] ?? "";
+    const w = String(negocio().whatsapp || "");
+    $("n-whatsapp").value = /^52\d{10}$/.test(w) ? w.slice(2).replace(/(\d{2})(\d{4})(\d{4})/, "$1 $2 $3") : w;
+    pintarWa(w);
     $("publico").checked = !!negocio().publico;
     $("aceptaTarjeta").checked = !!negocio().tarjeta;
     $("aceptaTransferencia").checked = !!negocio().transferencia;
@@ -223,7 +421,7 @@
       : n.tarjeta ? "Efectivo o tarjeta" : n.transferencia ? "Efectivo o transferencia" : "SOLO EFECTIVO");
   }
   for (const [id, campo] of [["aceptaTarjeta", "tarjeta"], ["aceptaTransferencia", "transferencia"]])
-    $(id).addEventListener("change", (e) => { negocio()[campo] = e.target.checked; resumenPagos(); marcar(true); });
+    $(id).addEventListener("change", (e) => { negocio()[campo] = e.target.checked; marcarVisto("pagos"); resumenPagos(); marcar(true); });
   $("publico").addEventListener("change", (e) => {
     negocio().publico = e.target.checked;
     marcar(true, e.target.checked ? "Tu negocio aparecerá en el directorio al guardar." : "Tu negocio ya no aparecerá en el directorio al guardar.");
@@ -235,7 +433,11 @@
     const campo = e.target.id.replace("n-", "");
     let valor = e.target.value;
     if (campo === "envio" || campo === "minimo") valor = valor === "" ? 0 : Number(valor);
-    if (campo === "whatsapp") { valor = valor.replace(/\D/g, ""); e.target.value = valor; }
+    if (campo === "whatsapp") {
+      const d = valor.replace(/\D/g, "");
+      valor = d.length === 10 ? "52" + d : d.length === 12 && d.startsWith("52") ? d : d;
+      pintarWa(valor);
+    }
     negocio()[campo] = valor;
     if (campo === "nombre" || campo === "descripcion") {
       $("panelTitle").textContent = negocio().nombre || "Mi negocio";
@@ -458,6 +660,10 @@
   }
 
   function pintarMenu() {
+    pintarMenuBase();
+    filtrarPlatillos();
+  }
+  function pintarMenuBase() {
     ordenarCategorias();
     const cats = negocio().categorias;
     $("platillos").innerHTML = cats.length ? cats.map((c, ci) => {
@@ -566,8 +772,13 @@
     }
 
     if (act === "del") {
-      borrador.menu.splice(i, 1);
-      mensaje = `Eliminaste "${p.nombre}". Toca Descartar si fue un error.`;
+      const [quitado] = borrador.menu.splice(i, 1);
+      mensaje = `Eliminaste "${p.nombre}".`;
+      avisoConBoton(`Eliminaste "${p.nombre}"`, "Deshacer", () => {
+        borrador.menu.splice(Math.min(i, borrador.menu.length), 0, quitado);
+        pintarMenu(); pintarVistaPrevia();
+        marcar(true, `Recuperaste "${quitado.nombre}".`);
+      });
     }
 
     if (act === "addgrupo") {
@@ -577,7 +788,15 @@
     }
     if (act === "delgrupo") {
       const gq = Number(b.dataset.g);
+      const antes = structuredClone(p.opciones), platoId = p.id, nombreG = p.opciones[gq].nombre || "el grupo";
       p.opciones.splice(gq, 1);
+      avisoConBoton(`Quitaste "${nombreG}"`, "Deshacer", () => {
+        const x = borrador.menu.find((y) => y.id === platoId);
+        if (!x) return;
+        x.opciones = antes;
+        pintarMenu(); pintarVistaPrevia();
+        marcar(true, `Recuperaste "${nombreG}".`);
+      });
       // arreglar los grupos que dependían de él (o de uno que se recorrió)
       for (const g of p.opciones) if (g.limite === "segun") {
         if (g.ref === gq) { g.limite = "libre"; delete g.ref; }
@@ -661,6 +880,7 @@
     }
   }
 
+  for (const id of ["qrCopy", "qrPrint"]) $(id).addEventListener("click", () => { marcarVisto("compartir"); pintarPasos(); });
   $("qrCopy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(enlaceMenu()); $("qrMsg").textContent = "Enlace copiado."; }
     catch (e) { $("qrMsg").textContent = "No se pudo copiar. Selecciona el enlace y cópialo a mano."; }
@@ -676,7 +896,7 @@
   function revisar() {
     const n = negocio();
     if (!String(n.nombre).trim()) return "El negocio necesita un nombre.";
-    if (n.whatsapp && n.whatsapp.length !== 12) return "El WhatsApp debe tener 12 dígitos: 52 y luego 10 números.";
+    if (n.whatsapp && !/^52\d{10}$/.test(n.whatsapp)) return "Tu WhatsApp debe tener 10 dígitos, por ejemplo 33 1234 5678.";
     if (!Number.isFinite(n.envio) || n.envio < 0) return "El costo de envío no es válido.";
     if (!Number.isFinite(n.minimo) || n.minimo < 0) return "El pedido mínimo no es válido.";
     if (n.modo === "auto" && !n.horas.some((h) => h.abre && h.cierra)) return "Tu horario no tiene ningún día abierto.";

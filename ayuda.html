@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129-1650">
+<link rel="stylesheet" href="styles.css?v=20261129-2200">
 </head>
 <body class="admin-body">
 
@@ -17,12 +17,42 @@
   <nav><a href="admin.html" data-volver="admin.html">← Volver</a><a href="admin.html">Mi panel</a></nav>
 </header>
 <nav class="admin-nav" aria-label="Secciones">
+  <a href="#guias">Cómo se hace</a>
   <a href="#pagos">Tu plan y pagos</a>
   <a href="#contacto">Preguntas y comentarios</a>
   <a href="#reportar">Reportar un error</a>
 </nav>
 
 <main class="admin ayuda">
+
+  <!-- ---------- Guías rápidas ---------- -->
+  <section class="card" id="guias">
+    <div class="card-head">
+      <h2>Cómo se hace</h2>
+      <a class="primary acc" href="admin.html#tutorial">Ver el tutorial del panel</a>
+    </div>
+    <p class="muted">Toca una pregunta para ver la respuesta.</p>
+    <div class="guias">
+      <details><summary>¿Cómo agrego un platillo?</summary>
+        <p>En tu panel, baja a <b>Mi menú</b>. Al final está «Agregar platillo»: escribe la categoría (por ejemplo «Tacos»), el nombre y el precio, y toca <b>Agregar al menú</b>. Después toca <b>Guardar cambios</b> abajo.</p></details>
+      <details><summary>Se me acabó algo, ¿cómo lo quito por hoy?</summary>
+        <p>Arriba de tu panel, en <b>Hoy</b>, toca el platillo. Queda como «Agotado» al instante y tus clientes no lo pueden pedir. Tócalo otra vez cuando vuelvas a tenerlo.</p></details>
+      <details><summary>Hoy no voy a abrir, ¿qué hago?</summary>
+        <p>En <b>Hoy</b>, toca <b>Cerrar ahora</b>. Tu menú se sigue viendo, pero nadie puede mandar pedidos. Cuando quieras volver a tu horario normal, toca <b>Según mi horario</b>.</p></details>
+      <details><summary>¿Cómo pongo tamaños o extras (chico, grande, con queso)?</summary>
+        <p>En cada platillo toca <b>Opciones y extras</b> y luego <b>Agregar grupo</b>. Ponle nombre al grupo (por ejemplo «Tamaño») y agrega cada opción con lo que cuesta de más. También puedes decir cuántas pueden elegir, como «elige 2 ingredientes».</p></details>
+      <details><summary>¿Cómo hago una promoción de un solo día?</summary>
+        <p>En el platillo, toca los días en que debe aparecer (por ejemplo solo «Mar»). Ese día sale arriba del menú como «Hoy · Especial del martes», y los demás días no se ve.</p></details>
+      <details><summary>¿Cómo subo una foto de mi comida?</summary>
+        <p>Toca <b>Subir foto</b> en el platillo y elige una foto de tu celular. Se hace más ligera sola. Si no subes foto, el menú pone un dibujo según el nombre.</p></details>
+      <details><summary>¿Cómo comparto mi menú con mis clientes?</summary>
+        <p>En tu panel, en <b>Tu código QR</b>, toca <b>Copiar enlace</b> y pégalo en tus estados de WhatsApp, Facebook o donde quieras. También puedes imprimir tu código QR para el mostrador o las bolsas.</p></details>
+      <details><summary>Cambié algo y mis clientes no lo ven</summary>
+        <p>Revisa que hayas tocado <b>Guardar cambios</b> (la barra de abajo dice «Todo guardado» cuando ya está). Si sigue igual, pídeles que recarguen la página.</p></details>
+      <details><summary>Olvidé mi contraseña</summary>
+        <p>En la pantalla para entrar, escribe tu correo y toca <b>Olvidé mi contraseña</b>. Te llega un correo para poner una nueva. Nunca le des tu contraseña a nadie, ni a mí.</p></details>
+    </div>
+  </section>
 
   <!-- ---------- Plan y pagos ---------- -->
   <section class="card" id="pagos">
@@ -91,11 +121,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261129-1650"></script>
-<script src="menu.js?v=20261129-1650"></script>
-<script src="comun.js?v=20261129-1650"></script>
-<script src="servicio.js?v=20261129-1650"></script>
-<script src="datos.js?v=20261129-1650"></script>
-<script src="ayuda.js?v=20261129-1650"></script>
+<script src="firebase-config.js?v=20261129-2200"></script>
+<script src="menu.js?v=20261129-2200"></script>
+<script src="comun.js?v=20261129-2200"></script>
+<script src="servicio.js?v=20261129-2200"></script>
+<script src="datos.js?v=20261129-2200"></script>
+<script src="ayuda.js?v=20261129-2200"></script>
 </body>
 </html>

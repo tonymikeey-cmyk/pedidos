@@ -3,7 +3,7 @@
 // =====================================================================
 
 // Versión del código: cámbiala en cada actualización (y el ?v= en los .html) para saber cuál está en línea
-const VERSION = "29 nov 2026 · 16:50";
+const VERSION = "29 nov 2026 · 22:00";
 
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -371,6 +371,28 @@ function dibujo(p, cls = "thumb") {
   return abre + (D[tipoDibujo(p)] || D.plato) + `</svg>`;
 }
 
+// ---------- Estilos listos (los usan el panel y la página demo) ----------
+const ESTILOS_LISTOS = [
+  { nombre: "Maíz",       porDefecto: true,  principal: "#cdb26c", acento: "#8f3f2b", fondo: "#e8e2d7", fuente: "baloo",    tira: true },
+  { nombre: "Taquería",   porDefecto: false, principal: "#1b4332", acento: "#d62828", fondo: "#f1ede4", fuente: "bebas",    tira: false },
+  { nombre: "Mariscos",   porDefecto: false, principal: "#0b3c5d", acento: "#d9480f", fondo: "#e9eef0", fuente: "poppins",  tira: false },
+  { nombre: "Pastelería", porDefecto: false, principal: "#f9d5dd", acento: "#9d174d", fondo: "#f3eaec", fuente: "pacifico", tira: false },
+  { nombre: "Cafetería",  porDefecto: false, principal: "#2c1810", acento: "#9c5f2a", fondo: "#ece4d9", fuente: "playfair", tira: false },
+  { nombre: "Noche",      porDefecto: false, principal: "#111111", acento: "#ffc53d", fondo: "#18181b", fuente: "bebas",    tira: false },
+  { nombre: "Huerta",     porDefecto: false, principal: "#d6e2cf", acento: "#2f6b3a", fondo: "#eef0ea", fuente: "poppins",  tira: false },
+  { nombre: "Sencillo",   porDefecto: false, principal: "#f4f3f0", acento: "#111111", fondo: "#e6e5e1", fuente: "poppins",  tira: false },
+];
+
+// Fondos con patrón ya hechos (dibujos SVG pequeñitos que se repiten)
+const svgFondo = (cuerpo, t) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${t}' height='${t}' viewBox='0 0 ${t} ${t}'>${cuerpo}</svg>`);
+const PATRONES_LISTOS = [
+  { nombre: "Sin patrón", patron: "" },
+  { nombre: "Puntos", patron: svgFondo("<circle cx='6' cy='6' r='2.2' fill='#000'/><circle cx='18' cy='18' r='2.2' fill='#000'/>", 24), tam: 26 },
+  { nombre: "Rayas", patron: svgFondo("<path d='M-4 4 L4 -4 M0 24 L24 0 M20 28 L28 20' stroke='#000' stroke-width='3'/>", 24), tam: 22 },
+  { nombre: "Chiles", patron: svgFondo("<path d='M14 30 C10 20 18 10 30 8 C24 14 20 22 22 32 Z' fill='#b8321e'/><path d='M30 8 q4 -4 2 -7' stroke='#4f7a2a' stroke-width='2.5' fill='none'/><circle cx='44' cy='40' r='3' fill='#4f7a2a'/>", 56), tam: 70 },
+  { nombre: "Cuadros", patron: svgFondo("<rect width='16' height='16' fill='#000'/><rect x='16' y='16' width='16' height='16' fill='#000'/>", 32), tam: 28 },
+];
+
 // ---------- Letra de los títulos ----------
 const FUENTES = {
   baloo:    { nombre: "Divertida", familia: "Baloo 2",          url: "Baloo+2:wght@800" },
@@ -431,3 +453,150 @@ document.addEventListener("click", (e) => {
   try { delSitio = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (err) {}
   if (delSitio && history.length > 1) { e.preventDefault(); history.back(); }
 });
+
+// =====================================================================
+//  TUTORIAL GUIADO (lo usan el panel del dueño y el panel de control)
+//  pasos: [{ el: "#selector" (o null = centro), titulo, texto, antes: () => {} }]
+//  Ilumina cada parte de la página y explica qué hace.
+// =====================================================================
+function iniciarTour({ pasos, clave, textos = {}, alTerminar } = {}) {
+  const T = { atras: "Atrás", siguiente: "Siguiente", terminar: "¡Listo!", saltar: "Saltar tutorial", de: "de", ...textos };
+  if (document.querySelector(".tour")) return;   // ya hay uno abierto
+  const visibles = (p) => !p.el || (document.querySelector(p.el) && document.querySelector(p.el).offsetParent !== null);
+  let lista = pasos.filter(visibles);
+  if (!lista.length) return;
+  let i = 0;
+
+  const capa = document.createElement("div");
+  capa.className = "tour";
+  capa.innerHTML = `<div class="tour-bloqueo"></div><div class="tour-foco" hidden></div>
+    <div class="tour-caja" role="dialog" aria-modal="true" aria-live="polite">
+      <div class="tour-cuenta"></div><h3 class="tour-titulo"></h3><p class="tour-texto"></p>
+      <div class="tour-btns"><button type="button" class="tour-saltar"></button>
+        <span><button type="button" class="tour-atras"></button><button type="button" class="tour-sig"></button></span></div>
+      <div class="tour-puntos"></div>
+    </div>`;
+  document.body.appendChild(capa);
+  const q = (s) => capa.querySelector(s);
+  q(".tour-saltar").textContent = T.saltar;
+  q(".tour-atras").textContent = T.atras;
+
+  function colocar() {
+    const p = lista[i], foco = q(".tour-foco"), caja = q(".tour-caja");
+    const el = p.el && document.querySelector(p.el);
+    const movil = innerWidth < 640;
+    caja.classList.toggle("abajo", movil);
+    if (!el) {                                   // paso sin elemento: caja al centro
+      foco.hidden = true;
+      caja.classList.add("centro");
+      caja.style.left = caja.style.top = "";
+      return;
+    }
+    caja.classList.remove("centro");
+    const r = el.getBoundingClientRect(), m = 8;
+    foco.hidden = false;
+    Object.assign(foco.style, { left: r.left - m + "px", top: r.top - m + "px", width: r.width + m * 2 + "px", height: r.height + m * 2 + "px" });
+    if (movil) { caja.style.left = caja.style.top = ""; return; }
+    const cw = caja.offsetWidth, ch = caja.offsetHeight;
+    let top = r.bottom + 16;
+    if (top + ch > innerHeight - 12) top = r.top - ch - 16;           // no cabe abajo: arriba
+    if (top < 12) top = Math.min(innerHeight - ch - 12, Math.max(12, r.top + 12)); // tampoco: encima del elemento
+    const left = Math.min(innerWidth - cw - 12, Math.max(12, r.left + r.width / 2 - cw / 2));
+    caja.style.left = left + "px";
+    caja.style.top = top + "px";
+  }
+
+  function mostrar() {
+    const p = lista[i];
+    if (p.antes) try { p.antes(); } catch (e) {}
+    q(".tour-cuenta").textContent = `${i + 1} ${T.de} ${lista.length}`;
+    q(".tour-titulo").textContent = p.titulo;
+    q(".tour-texto").textContent = p.texto;
+    q(".tour-atras").hidden = i === 0;
+    q(".tour-sig").textContent = i === lista.length - 1 ? T.terminar : T.siguiente;
+    q(".tour-puntos").innerHTML = lista.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("");
+    const el = p.el && document.querySelector(p.el);
+    if (el) {
+      // Desplaza para que el elemento y la caja quepan juntos en la pantalla (caja abajo en celular)
+      const suave = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+      const r = el.getBoundingClientRect(), ch = q(".tour-caja").offsetHeight || 220;
+      const arriba = 72;                                        // espacio para la barra pegada de arriba
+      const libre = innerHeight - arriba - ch - 40;
+      let destino;
+      if (r.height <= libre) destino = innerWidth < 640 ? arriba : arriba + (libre - r.height) / 2;
+      else destino = (innerHeight - r.height) / 2;              // muy alto: centrado
+      scrollTo({ top: Math.max(0, scrollY + r.top - destino), behavior: suave });
+    }
+    colocar();
+    setTimeout(colocar, 380);                    // otra vez cuando termina de desplazarse
+    q(".tour-sig").focus();
+  }
+
+  let cuadro = 0;
+  const reacomodar = () => { cancelAnimationFrame(cuadro); cuadro = requestAnimationFrame(colocar); };
+  addEventListener("resize", reacomodar);
+  addEventListener("scroll", reacomodar, true);
+
+  function terminar() {
+    removeEventListener("resize", reacomodar);
+    removeEventListener("scroll", reacomodar, true);
+    removeEventListener("keydown", teclas, true);
+    capa.remove();
+    if (clave) try { localStorage.setItem(clave, "1"); } catch (e) {}
+    if (alTerminar) alTerminar();
+  }
+  function teclas(e) {
+    if (e.key === "Escape") { e.preventDefault(); terminar(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); q(".tour-sig").click(); }
+    else if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); q(".tour-atras").click(); }
+  }
+  addEventListener("keydown", teclas, true);
+  q(".tour-sig").addEventListener("click", () => { if (i < lista.length - 1) { i++; mostrar(); } else terminar(); });
+  q(".tour-atras").addEventListener("click", () => { if (i > 0) { i--; mostrar(); } });
+  q(".tour-saltar").addEventListener("click", terminar);
+  mostrar();
+}
+const tourVisto = (clave) => { try { return localStorage.getItem(clave) === "1"; } catch (e) { return true; } };
+
+// ---------- Aviso cuando no hay internet ----------
+function vigilarConexion(texto = "Sin internet: tus cambios no se pueden guardar hasta que vuelva la conexión.") {
+  const b = document.createElement("div");
+  b.className = "sin-red";
+  b.setAttribute("role", "status");
+  b.hidden = navigator.onLine !== false;
+  b.textContent = texto;
+  document.body.appendChild(b);
+  addEventListener("offline", () => { b.hidden = false; });
+  addEventListener("online", () => { b.hidden = true; });
+  return b;
+}
+
+// ---------- Compartir un enlace (o copiarlo si el navegador no deja) ----------
+async function compartirEnlace(titulo, url) {
+  try {
+    if (navigator.share) { await navigator.share({ title: titulo, url }); return "compartido"; }
+  } catch (e) { if (e && e.name === "AbortError") return "cancelado"; }
+  try { await navigator.clipboard.writeText(url); return "copiado"; } catch (e) { return "error"; }
+}
+
+// ---------- Aviso pequeño, con botón opcional ("Deshacer") ----------
+function avisoConBoton(texto, boton, alTocar, ms = 6000) {
+  let t = document.getElementById("toastBtn");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "toastBtn";
+    t.className = "toast-btn";
+    t.setAttribute("role", "status");
+    document.body.appendChild(t);
+  }
+  t.innerHTML = `<span></span>${boton ? `<button type="button"></button>` : ""}`;
+  t.querySelector("span").textContent = texto;
+  if (boton) {
+    const b = t.querySelector("button");
+    b.textContent = boton;
+    b.addEventListener("click", () => { t.classList.remove("show"); alTocar && alTocar(); }, { once: true });
+  }
+  t.classList.add("show");
+  clearTimeout(t._reloj);
+  t._reloj = setTimeout(() => t.classList.remove("show"), ms);
+}

@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129-1650">
+<link rel="stylesheet" href="styles.css?v=20261129-2200">
 </head>
 <body>
 
@@ -20,7 +20,10 @@
     <a class="volver" id="volver" href="tiendas.html" hidden>← Más negocios</a>
     <div class="topline">
       <p class="open" id="openLine"><span class="dot" id="dot"></span><span id="bizInfo">Abierto</span></p>
-      <button class="owner" id="ownerBtn" type="button">Acceso dueños</button>
+      <span class="top-btns">
+        <button class="owner" id="compartir" type="button">Compartir</button>
+        <button class="owner" id="ownerBtn" type="button">Acceso dueños</button>
+      </span>
     </div>
     <div class="brand">
       <img id="logo" class="logo" alt="" hidden>
@@ -30,6 +33,7 @@
       </div>
     </div>
     <div class="chips" id="chips"></div>
+    <a class="dudas" id="dudas" href="#" target="_blank" rel="noopener" hidden>¿Dudas? Escríbenos por WhatsApp</a>
   </div>
   <svg id="strip" class="strip" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
@@ -49,7 +53,17 @@
 <nav class="cats" id="cats" aria-label="Categorías"></nav>
 
 <div class="wrap">
-  <main id="menu" class="menu"></main>
+  <main class="menu-col">
+    <div class="buscador" id="buscador" hidden>
+      <input id="buscarPlato" type="search" placeholder="Buscar en el menú…" aria-label="Buscar en el menú" autocomplete="off">
+    </div>
+    <div class="repetir" id="repetir" hidden>
+      <div><strong>¿Lo mismo que la última vez?</strong><span id="repetirTxt"></span></div>
+      <button class="primary acc" id="repetirSi" type="button">Pedir lo mismo</button>
+      <button class="repetir-x" id="repetirNo" type="button" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="menu" class="menu"></div>
+  </main>
 
   <!-- EL PEDIDO -->
   <aside class="sheet" id="sheet" aria-label="Tu pedido">
@@ -148,11 +162,11 @@
 <!-- Firebase (la base de datos). El cliente no necesita el login, solo Firestore. -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261129-1650"></script>
-<script src="menu.js?v=20261129-1650"></script>
-<script src="comun.js?v=20261129-1650"></script>
+<script src="firebase-config.js?v=20261129-2200"></script>
+<script src="menu.js?v=20261129-2200"></script>
+<script src="comun.js?v=20261129-2200"></script>
 <!-- Para probar sin internet, cambia datos.js por datos-demo.js -->
-<script src="datos.js?v=20261129-1650"></script>
-<script src="app.js?v=20261129-1650"></script>
+<script src="datos.js?v=20261129-2200"></script>
+<script src="app.js?v=20261129-2200"></script>
 </body>
 </html>

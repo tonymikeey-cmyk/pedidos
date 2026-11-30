@@ -8,12 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129-1650">
+<link rel="stylesheet" href="styles.css?v=20261129-2200">
 </head>
 <body class="admin-body">
 
+<!-- ================= CARGANDO ================= -->
+<section id="cargando" class="login"><p class="cargando">Cargando tu panel…</p></section>
+
 <!-- ================= ENTRAR ================= -->
-<section id="login" class="login">
+<section id="login" class="login" hidden>
   <form id="loginForm" class="login-card" novalidate>
     <h1>Panel del dueño</h1>
     <p>Entra con el correo y la contraseña de tu negocio.</p>
@@ -56,12 +59,14 @@
     <h1 id="panelTitle">Mi negocio</h1>
     <nav>
       <a href="index.html" id="verMenu">← Mi menú</a>
-      <a href="ayuda.html">Pagos y ayuda</a>
+      <a href="ayuda.html" id="ayudaLink">Pagos y ayuda</a>
       <a href="ayuda.html#reportar">Reportar un error</a>
+      <button id="tourBtn" type="button">Tutorial</button>
       <button id="logout" type="button">Salir</button>
     </nav>
   </header>
   <nav class="admin-nav" aria-label="Secciones del panel">
+    <a href="#hoy-card">Hoy</a>
     <a href="#estado-card">Abierto y horario</a>
     <a href="#datos-card">Datos</a>
     <a href="#apariencia-card">Apariencia</a>
@@ -78,6 +83,40 @@
     </div>
     <p class="demo-note" id="demoNote" hidden>Modo demo: los cambios se guardan solo en este navegador (<span id="espacio">0 MB</span> usados de unos 5 MB).
       Abre "Ver mi menú" en otra pestaña y verás cómo se actualiza al guardar.</p>
+
+    <!-- ---------- Recuperar cambios sin guardar ---------- -->
+    <div class="recupera" id="recupera" hidden>
+      <span>Tienes cambios sin guardar de la última vez.</span>
+      <div><button class="primary" id="recuperaSi" type="button">Recuperarlos</button>
+      <button class="ghost" id="recuperaNo" type="button">Descartarlos</button></div>
+    </div>
+
+    <!-- ---------- Hoy: lo de todos los días (se guarda al instante) ---------- -->
+    <section class="card hoy-card" id="hoy-card">
+      <div class="card-head">
+        <h2>Hoy</h2>
+        <p class="estado-now"><span class="dot" id="hoyDot"></span><span id="hoyTxt"></span></p>
+      </div>
+      <div class="hoy-modos" id="hoyModos" role="group" aria-label="Abrir o cerrar pedidos">
+        <button type="button" data-modo="auto">Según mi horario</button>
+        <button type="button" data-modo="abierto">Abrir ahora</button>
+        <button type="button" data-modo="cerrado">Cerrar ahora</button>
+      </div>
+      <h3>¿Se te acabó algo?</h3>
+      <p class="muted">Toca un platillo para marcarlo como agotado, y otra vez cuando vuelvas a tenerlo. Se guarda al instante.</p>
+      <div class="hoy-chips" id="hoyChips"></div>
+    </section>
+
+    <!-- ---------- Primeros pasos ---------- -->
+    <section class="card pasos-card" id="pasos-card" hidden>
+      <div class="card-head">
+        <h2>Primeros pasos</h2>
+        <button class="clear" id="pasosOcultar" type="button">Ocultar</button>
+      </div>
+      <div class="barra-prog" aria-hidden="true"><i id="pasosBarra"></i></div>
+      <p class="muted" id="pasosTxt"></p>
+      <ul class="pasos-lista" id="pasosLista"></ul>
+    </section>
 
     <!-- ---------- Abierto y horario ---------- -->
     <section class="card" id="estado-card">
@@ -113,7 +152,8 @@
       </div>
       <form id="negocioForm" class="grid2" novalidate>
         <label class="field">Nombre del negocio <input id="n-nombre" type="text"></label>
-        <label class="field">WhatsApp (52 + 10 dígitos) <input id="n-whatsapp" type="tel" inputmode="numeric" placeholder="523312345678"></label>
+        <label class="field">WhatsApp donde recibes los pedidos <input id="n-whatsapp" type="tel" inputmode="numeric" placeholder="33 1234 5678" autocomplete="tel-national">
+          <span class="hint" id="waHint"></span></label>
         <label class="field wide">Descripción corta <input id="n-descripcion" type="text"></label>
         <label class="field">Costo de envío ($, 0 = gratis) <input id="n-envio" type="number" min="0" step="1" inputmode="numeric"></label>
         <label class="field">Pedido mínimo a domicilio ($, 0 = sin mínimo) <input id="n-minimo" type="number" min="0" step="1" inputmode="numeric"></label>
@@ -196,6 +236,8 @@
     <section class="card" id="menu-card">
       <h2>Tu menú</h2>
       <p class="muted">Cambia nombres y precios aquí mismo. Toca "Subir foto" para usar una foto de tu comida. "Agotado" lo deja en gris para que nadie lo pida.</p>
+      <input class="busca-plato" id="buscaPlato" type="search" placeholder="Buscar un platillo…" aria-label="Buscar un platillo" autocomplete="off">
+      <p class="muted" id="buscaVacio" hidden>Ningún platillo coincide con tu búsqueda.</p>
       <div id="platillos"></div>
 
       <form id="addForm" class="add-form" novalidate>
@@ -263,11 +305,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261129-1650"></script>
-<script src="menu.js?v=20261129-1650"></script>
-<script src="comun.js?v=20261129-1650"></script>
+<script src="firebase-config.js?v=20261129-2200"></script>
+<script src="menu.js?v=20261129-2200"></script>
+<script src="comun.js?v=20261129-2200"></script>
 <!-- Para probar sin internet, cambia datos.js por datos-demo.js -->
-<script src="datos.js?v=20261129-1650"></script>
-<script src="admin.js?v=20261129-1650"></script>
+<script src="datos.js?v=20261129-2200"></script>
+<script src="admin.js?v=20261129-2200"></script>
 </body>
 </html>

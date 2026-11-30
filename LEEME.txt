@@ -6,7 +6,8 @@ WHAT EACH FILE IS
 index.html ........ The menu customers see (link: index.html?n=business-link)
 admin.html ........ The owner's panel (login, menu, photos, colors, hours, QR)
 ayuda.html ........ "Pagos y ayuda": your plan, how to pay, contact, report a bug
-demo.html ......... Sales page to show new clients
+demo.html ......... Sales page to show new clients (with "Pruébalo con tu negocio")
+demo-prueba.js .... The live "try it with your business" editor on the demo page
 styles.css ........ How everything looks
 app.js ............ Logic of the customer menu
 admin.js .......... Logic of the owner panel
@@ -127,3 +128,39 @@ New dishes use "Automático": the drawing is picked from the name
 (taco, pizza, hamburguesa, torta, pozole/sopa, ensalada, papas, elote,
 nachos/totopos, café, agua/refresco, pastel, postre, combo...).
 You can still choose one by hand, and a real photo always replaces it.
+
+
+13) TUTORIALS AND HELP (new in the big update)
+----------------------------------------------
+- Owner panel: a tutorial starts by itself the first time an owner logs in
+  (on that device). The "Tutorial" button at the top replays it, and
+  ayuda.html has a "Ver el tutorial del panel" button (admin.html#tutorial).
+- "Primeros pasos" checklist at the top of the panel: 7 steps with a progress
+  bar. Tapping a step jumps to where it's done. Owners can hide it.
+- ayuda.html now starts with "Cómo se hace": quick answers to common questions.
+- control.html has its own tutorial (Spanish or English) and a Tutorial button.
+
+
+14) QUALITY-OF-LIFE FEATURES
+---------------------------
+Owner panel:
+- "Hoy" card: open/close orders and mark dishes as sold out with ONE tap.
+  These save instantly (no need to press Guardar).
+- WhatsApp: owners type their normal 10 digits; the 52 is added for them.
+- Search box for dishes, "Deshacer" after deleting a dish or an options group,
+  Ctrl+S / Cmd+S saves.
+- Unsaved changes are backed up in the browser. If the page closes, the next
+  time it offers "Recuperarlos" or "Descartarlos".
+- A red bar appears if the internet goes out.
+Customer menu:
+- "Compartir" button, "¿Dudas? Escríbenos por WhatsApp" link.
+- Search box (only when the menu has 8+ dishes).
+- "¿Lo mismo que la última vez?": repeats the customer's last order
+  (saved on their phone; skips anything sold out or not available today).
+- A "Cerrado ahora" notice at the top when the business is closed.
+Control panel:
+- "Recordar pago por WhatsApp" button on a business when it owes money or is
+  due within 5 days. It needs a 10-digit phone in "Contacto del dueño".
+  The message is always in Spanish (it goes to the owner).
+- "Descargar pagos": all payments as a CSV file for Excel / Google Sheets.
+
