@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129-2200">
+<link rel="stylesheet" href="styles.css?v=20261130-1800">
 </head>
 <body>
 
@@ -128,6 +128,24 @@
 </div>
 
 <!-- Ventana: pedido enviado -->
+<!-- Solo en el menú de ejemplo: así le llega el pedido al negocio -->
+<div class="modal" id="waModal" hidden>
+  <div class="modal-card wa-card" role="dialog" aria-modal="true" aria-labelledby="waTitle">
+    <h2 id="waTitle">Así le llega el pedido al negocio</h2>
+    <p class="muted">Un solo mensaje, ordenado y ya sumado. En un menú real, aquí se abre WhatsApp con este mensaje listo para enviar.</p>
+    <div class="wa-tel">
+      <div class="wa-bar"><span class="wa-av" id="waAv">T</span><span><b id="waNom">Tu negocio</b><small>en línea</small></span></div>
+      <div class="wa-fondo">
+        <div class="wa-burbuja" id="waMsg"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost" id="waOtro" type="button">Hacer otro pedido</button>
+      <button class="primary" id="waCerrar" type="button">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="okModal" hidden>
   <div class="modal-card ok-card" role="dialog" aria-modal="true" aria-labelledby="okTitle">
     <svg class="ok-check" viewBox="0 0 64 64" aria-hidden="true">
@@ -162,11 +180,11 @@
 <!-- Firebase (la base de datos). El cliente no necesita el login, solo Firestore. -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261129-2200"></script>
-<script src="menu.js?v=20261129-2200"></script>
-<script src="comun.js?v=20261129-2200"></script>
+<script src="firebase-config.js?v=20261130-1800"></script>
+<script src="menu.js?v=20261130-1800"></script>
+<script src="comun.js?v=20261130-1800"></script>
 <!-- Para probar sin internet, cambia datos.js por datos-demo.js -->
-<script src="datos.js?v=20261129-2200"></script>
-<script src="app.js?v=20261129-2200"></script>
+<script src="datos.js?v=20261130-1800"></script>
+<script src="app.js?v=20261130-1800"></script>
 </body>
 </html>

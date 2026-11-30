@@ -3,7 +3,7 @@
 // =====================================================================
 
 // Versión del código: cámbiala en cada actualización (y el ?v= en los .html) para saber cuál está en línea
-const VERSION = "29 nov 2026 · 22:00";
+const VERSION = "30 nov 2026 · 18:00";
 
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -599,4 +599,140 @@ function avisoConBoton(texto, boton, alTocar, ms = 6000) {
   t.classList.add("show");
   clearTimeout(t._reloj);
   t._reloj = setTimeout(() => t.classList.remove("show"), ms);
+}
+
+// Texto con formato de WhatsApp (*negritas*, _cursivas_) a HTML seguro
+function textoWhatsApp(t) {
+  return esc(String(t || ""))
+    .replace(/\*([^*\n]+)\*/g, "<b>$1</b>")
+    .replace(/(^|\s)_([^_\n]+)_(?=\s|$)/g, "$1<i>$2</i>")
+    .replace(/\n/g, "<br>");
+}
+
+// =====================================================================
+//  LEER UN MENÚ PEGADO COMO TEXTO (de Facebook, WhatsApp, una foto…)
+//  Devuelve { platillos:[{cat,nombre,desc,precio,opciones}], whatsapp, envio, sinPrecio:[] }
+// =====================================================================
+const PALABRAS_TAMANO = ["chico", "chica", "ch", "mediano", "mediana", "med", "grande", "gde", "gr", "jumbo", "familiar", "individual",
+  "sencillo", "sencilla", "doble", "triple", "orden", "media orden", "1/2 orden", "medio", "media", "1/2", "litro", "medio litro", "1/2 litro",
+  "kilo", "medio kilo", "1/2 kilo", "1/2 kg", "1 kg", "kg", "pieza", "pza", "docena", "media docena", "vaso", "botella", "lata", "rebanada", "entero", "entera", "mini", "normal", "especial", "con todo"];
+const ABREVIA_TAMANO = { ch: "Chico", chic: "Chico", med: "Mediano", gde: "Grande", gr: "Grande", grand: "Grande", pza: "Pieza", jbo: "Jumbo" };
+
+function leerMenuDeTexto(texto) {
+  const res = { platillos: [], whatsapp: "", envio: null, minimo: null, sinPrecio: [] };
+  const sinAcentos = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const bonito = (t) => {
+    t = t.replace(/\s+/g, " ").trim();
+    const letras = t.replace(/[^A-Za-zÁÉÍÓÚÑÜáéíóúñü]/g, "");
+    if (letras.length > 2 && letras === letras.toUpperCase()) t = t.toLowerCase();   // TODO EN MAYÚSCULAS → normal
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  };
+  const limpiarBordes = (t) => t.replace(/^[\s.:\-–—=|/,*·•>_~]+|[\s.:\-–—=|/,*·•>_~]+$/g, "").replace(/\.{2,}|…+|_{2,}/g, " ").trim();
+  // Precios: "$25", "$ 25.50", "25 pesos", "25 mxn", o un número suelto al final
+  const RE_PRECIO = /\$\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?|(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?\s*(?:pesos|mxn|mn|varos|pesitos)\b/gi;
+  const aNumero = (entero, dec) => Number(String(entero).replace(/,/g, "") + (dec ? "." + dec : ""));
+
+  let cat = "", ultimo = null, catAntes = "", catRecien = false;
+  const lineas = String(texto || "").replace(/\r/g, "").split("\n");
+  for (let raw of lineas) {
+    // Quitar emojis, viñetas y números de lista ("1.", "2)")
+    let l = raw.replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}️‍⃣]/gu, " ")
+      .replace(/^\s*(?:\d{1,2}[.)]\s+|[-•*·>✓✔]+\s*)/, "").replace(/\s+/g, " ").trim();
+    if (!l || /^[\W_]+$/.test(l)) continue;
+    const n = sinAcentos(l);
+
+    // Teléfono → WhatsApp (10 dígitos, o 52 + 10)
+    const tel = (l.match(/(?:\+?52\s*1?\s*)?(?:\d[\s.-]?){10}/) || [""])[0].replace(/\D/g, "");
+    const esTel = tel.length >= 10 && /(whats|wa\b|tel|cel|llam|pedid|informes|contacto|numero|número)/.test(n);
+    if (tel.length >= 10 && (esTel || l.replace(/[\d\s+().-]/g, "").length < 3)) {
+      if (!res.whatsapp) res.whatsapp = tel.slice(-10);
+      continue;
+    }
+    // Envío y mínimo: van a los datos del negocio, no al menú
+    if (/(envio|domicilio|entrega)/.test(n) && !/(tacos?|orden|tamal|torta|burger|pizza)/.test(n)) {
+      if (/gratis|sin costo/.test(n)) res.envio = 0;
+      else { RE_PRECIO.lastIndex = 0; const m = RE_PRECIO.exec(l) || l.match(/(\d+)\s*$/); if (m) res.envio = aNumero(m[1] || m[3] || m[1], m[2] || m[4]); }
+      if (/minimo/.test(n)) { const m = l.match(/minimo[^\d$]*\$?\s*(\d+)/i) || n.match(/minimo[^\d$]*\$?\s*(\d+)/); if (m) res.minimo = Number(m[1]); }
+      continue;
+    }
+    if (/^(pedido )?minimo/.test(n)) { const m = n.match(/(\d+)/); if (m) res.minimo = Number(m[1]); continue; }
+    // Información que no es comida
+    if (/(hoy tenemos|ya tenemos|les ofrecemos|aprovech|pide ya|pidan ya|haz tu pedido|haga su pedido)/.test(n) || (/!$/.test(l) && l.split(" ").length >= 3)) continue;
+    if (/(horario|abierto|cerrado|lunes a|de lunes|ubicacion|direccion|calle |col\. |colonia|facebook|instagram|http|www\.|\.com|siguenos|pregunta por|aceptamos|pago con|transferencia|tarjeta|efectivo|gracias|bienvenid)/.test(n) || /^#/.test(l)) continue;
+
+    // Buscar precios en la línea
+    const precios = [];
+    RE_PRECIO.lastIndex = 0;
+    let m;
+    while ((m = RE_PRECIO.exec(l))) precios.push({ i: m.index, fin: m.index + m[0].length, v: aNumero(m[1] || m[3], m[2] || m[4]) });
+    if (!precios.length) {
+      // Varios números sueltos con tamaños: "Pozole chico 70 mediano 85 grande 100"
+      const RE_SUELTO = /(?<=[A-Za-zÁÉÍÓÚÑáéíóúñ.)]\s*)(\d{1,4})(?:\.(\d{1,2}))?(?!\s*(?:(?:ml|gr|g|grs|kg|pzas?|piezas?|litros?|lts?|oz|cm|x)\b|\/))(?=\s|$|,|;)/gi;
+      const sueltos = [...l.matchAll(RE_SUELTO)];
+      if (sueltos.length >= 2) for (const x of sueltos) precios.push({ i: x.index, fin: x.index + x[0].length, v: aNumero(x[1], x[2]) });
+    }
+    if (!precios.length) {
+      // Número suelto al final: "Tamal verde 20", "Orden de tacos ..... 60"
+      const f = l.match(/^(.*[A-Za-zÁÉÍÓÚÑáéíóúñ].*?)[\s.:\-–=]+(\d{1,4})(?:\.(\d{1,2}))?\s*$/);
+      if (f && !/(ml|gr|g|kg|pzas?|piezas?|litros?|lt|oz|cm)\s*$/i.test(f[1])) precios.push({ i: f[1].length, fin: l.length, v: aNumero(f[2], f[3]) });
+    }
+
+    if (!precios.length) {
+      // Sin precio: ¿categoría o descripción del platillo anterior?
+      const palabras = l.split(" ").length;
+      const pareceTitulo = /:$/.test(l) || l === l.toUpperCase() || palabras <= 4;
+      if (ultimo && !ultimo.desc && !pareceTitulo && /^[a-záéíóúñ(]/.test(l)) { ultimo.desc = limpiarBordes(l.replace(/^\(|\)$/g, "")); continue; }
+      if (palabras <= 6 && l.length <= 40) { if (!catRecien) catAntes = cat; cat = bonito(limpiarBordes(l)); catRecien = true; ultimo = null; continue; }
+      if (ultimo && !ultimo.desc) { ultimo.desc = limpiarBordes(l); continue; }
+      res.sinPrecio.push(l);
+      continue;
+    }
+
+    // Nombre (y descripción) = lo que está antes del primer precio
+    let antes = l.slice(0, precios[0].i), despues = precios.length === 1 ? l.slice(precios[0].fin) : "";
+    let etiquetas = [];
+    if (precios.length > 1) {
+      // Varios precios = tamaños. "Agua: chica $15 / grande $25", "Pozole ch $70 gde $90"
+      for (let k = 1; k < precios.length; k++) etiquetas[k] = limpiarBordes(l.slice(precios[k - 1].fin, precios[k].i).replace(/^\s*(?:\/|\||y|o|,)\s*/i, ""));
+      let primera = "";
+      const corte = antes.search(/[:\-–(](?=[^:\-–(]*$)/);
+      if (corte > 0 && limpiarBordes(antes.slice(corte + 1))) { primera = limpiarBordes(antes.slice(corte + 1)); antes = antes.slice(0, corte); }
+      else {
+        const na = sinAcentos(antes.trim());
+        const t = [...PALABRAS_TAMANO].sort((a, b) => b.length - a.length).find((w) => na.endsWith(" " + w) || na === w);
+        if (t) { primera = antes.trim().slice(-t.length); antes = antes.trim().slice(0, -t.length); }
+      }
+      etiquetas[0] = primera;
+      const genericas = precios.length === 2 ? ["Chico", "Grande"] : precios.length === 3 ? ["Chico", "Mediano", "Grande"] : precios.map((_, k) => "Opción " + (k + 1));
+      etiquetas = precios.map((_, k) => { const e = (etiquetas[k] || "").replace(/\.$/, ""); return ABREVIA_TAMANO[sinAcentos(e)] || bonito(e || genericas[k]); });
+    }
+    // Una lista de sabores con el mismo precio: "Verde, rojo y rajas a $20 c/u"
+    const lista = limpiarBordes(antes).replace(/\s+(a|por|en|de)$/i, "");
+    if (precios.length === 1 && /,/.test(lista) && /\s(y|e|o)\s/.test(lista) && lista.split(/,|\s(?:y|e|o)\s/).every((x) => x.trim() && x.trim().split(" ").length <= 3)) {
+      for (const sabor of lista.split(/,|\s(?:y|e|o)\s/)) {
+        const nom = bonito(sabor.trim());
+        res.platillos.push(ultimo = { cat: cat || "Menú", nombre: nom, desc: "", precio: precios[0].v, opciones: [] });
+      }
+      catRecien = false;
+      continue;
+    }
+    let nombre = limpiarBordes(antes).replace(/\s+(a|por)$/i, ""), desc = limpiarBordes(despues.replace(/^\s*(c\/u|cada uno|c\/una|la pieza|pza)\b/i, ""));
+    const par = nombre.match(/^(.*?)\s*\((.+)\)\s*$/);
+    if (par && par[1]) { nombre = par[1]; desc = desc || par[2]; }
+    const guion = nombre.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+    if (guion) { nombre = guion[1]; desc = desc || guion[2]; }
+    nombre = bonito(limpiarBordes(nombre));
+    // Sin nombre en esta línea: el nombre estaba en la línea de arriba ("Champurrado" ↵ "1/2 litro $30 1 litro $50")
+    if (!nombre && catRecien) { nombre = cat; cat = catAntes; }
+    if (!nombre) { if (ultimo) continue; nombre = "Platillo"; }
+    catRecien = false;
+    const valores = precios.map((p) => p.v);
+    const base = Math.min(...valores);
+    const p = { cat: cat || "Menú", nombre, desc: desc ? bonito(desc) : "", precio: base, opciones: [] };
+    if (precios.length > 1)
+      p.opciones.push({ nombre: "Tamaño", tipo: "una", valores: etiquetas.map((n, k) => ({ n, p: valores[k] - base })) });
+    res.platillos.push(p);
+    ultimo = p;
+  }
+  return res;
 }

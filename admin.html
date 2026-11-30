@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129-2200">
+<link rel="stylesheet" href="styles.css?v=20261130-1800">
 </head>
 <body class="admin-body">
 
@@ -236,6 +236,30 @@
     <section class="card" id="menu-card">
       <h2>Tu menú</h2>
       <p class="muted">Cambia nombres y precios aquí mismo. Toca "Subir foto" para usar una foto de tu comida. "Agotado" lo deja en gris para que nadie lo pida.</p>
+      <div class="imp-abre">
+        <button class="primary" id="abrirFoto" type="button">Subir foto del menú</button>
+        <button class="ghost" id="abrirImportar" type="button">Pegar el texto</button>
+        <span class="muted">¿Ya tienes tu menú en una foto o escrito? Súbelo y se arma solo, con categorías, precios y tamaños.</span>
+      </div>
+      <section class="importar" id="importar" hidden aria-labelledby="impTitulo">
+        <h3 id="impTitulo">Agregar tu menú completo</h3>
+        <div class="imp-foto">
+          <button class="primary" id="impFotoBtn" type="button">Leer una foto del menú</button>
+          <span class="muted">Foto de frente, con buena luz y que el menú llene la foto. Puedes subir varias.</span>
+          <input id="impFoto" type="file" accept="image/*" multiple hidden>
+        </div>
+        <p class="imp-estado" id="impEstado" role="status" hidden></p>
+        <p class="muted">O pega el texto del menú (de Facebook o WhatsApp). Lo que lee de la foto también aparece aquí, para que corrijas cualquier letra. A la derecha ves cómo queda.</p>
+        <div class="imp-cols">
+          <textarea id="impTexto" rows="14" spellcheck="false" placeholder="TACOS&#10;Pastor $18&#10;Asada $20&#10;Campechano (asada y chorizo) $22&#10;&#10;BEBIDAS&#10;Agua fresca: chica $15 / grande $25&#10;&#10;Envío $20"></textarea>
+          <div class="imp-prev" id="impPrev" aria-live="polite"><p class="muted">Aquí aparece tu menú.</p></div>
+        </div>
+        <label class="imp-reem" id="impReemWrap" hidden><input type="checkbox" id="impReemplazar"> Quitar los platillos que ya tengo y dejar solo estos</label>
+        <div class="imp-acc">
+          <button class="ghost" id="impCancelar" type="button">Cancelar</button>
+          <button class="primary" id="impAgregar" type="button" disabled>Agregar platillos</button>
+        </div>
+      </section>
       <input class="busca-plato" id="buscaPlato" type="search" placeholder="Buscar un platillo…" aria-label="Buscar un platillo" autocomplete="off">
       <p class="muted" id="buscaVacio" hidden>Ningún platillo coincide con tu búsqueda.</p>
       <div id="platillos"></div>
@@ -305,11 +329,12 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261129-2200"></script>
-<script src="menu.js?v=20261129-2200"></script>
-<script src="comun.js?v=20261129-2200"></script>
+<script src="firebase-config.js?v=20261130-1800"></script>
+<script src="menu.js?v=20261130-1800"></script>
+<script src="comun.js?v=20261130-1800"></script>
 <!-- Para probar sin internet, cambia datos.js por datos-demo.js -->
-<script src="datos.js?v=20261129-2200"></script>
-<script src="admin.js?v=20261129-2200"></script>
+<script src="datos.js?v=20261130-1800"></script>
+<script src="leer-foto.js?v=20261130-1800"></script>
+<script src="admin.js?v=20261130-1800"></script>
 </body>
 </html>

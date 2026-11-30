@@ -38,7 +38,7 @@
       { k: "dulce", id: "dulce", cant: 4, sel: [] },
       { k: claveDe("atole", [[1]]), id: "atole", cant: 1, sel: [[1]] },
     ] : [],
-    entrega: "domicilio", nombre: "", dir: "", pago: "Efectivo", notas: "",
+    entrega: "domicilio", nombre: MODO_DEMO ? "Carlos" : "", dir: MODO_DEMO ? "Calle Pino 14, Col. Centro" : "", pago: "Efectivo", notas: "",
   };
   let estado = structuredClone(inicial);
   try {
@@ -511,6 +511,22 @@
       if (estado.entrega === "domicilio" && !estado.dir.trim()) $("dir").parentElement.classList.add("bad");
       return;
     }
+    // Menú de ejemplo: en vez de abrir WhatsApp, enseña cómo le llegaría el mensaje al negocio
+    if (MODO_DEMO) {
+      e.preventDefault();
+      const texto = armarMensaje();
+      const ahora = new Date(), hh = `${ahora.getHours()}:${String(ahora.getMinutes()).padStart(2, "0")}`;
+      $("waNom").textContent = negocio.nombre;
+      $("waAv").textContent = (negocio.nombre.trim()[0] || "T").toUpperCase();
+      $("waMsg").innerHTML = textoWhatsApp(texto) + `<span class="wa-hora">${hh} <span class="wa-vistos">✓✓</span></span>`;
+      $("waMsg").classList.remove("entra"); void $("waMsg").offsetWidth; $("waMsg").classList.add("entra");
+      cerrarModales();
+      $("waModal").hidden = false;
+      $("waCerrar").focus();
+      // Si estamos dentro de la página de ventas, también le avisa para que lo muestre al lado
+      if (window.parent !== window) try { window.parent.postMessage({ tipo: "pedido-demo", texto }, location.origin); } catch (err) {}
+      return;
+    }
     const enlace = enlaceWhatsApp();
     $("send").href = enlace;
     try { localStorage.setItem(LLAVE_ULTIMO, JSON.stringify({ carrito: calcular().lineas.map(({ k, id, cant, sel }) => ({ k, id, cant, sel })), fecha: hoyISO() })); } catch (err) {}
@@ -525,11 +541,13 @@
   $("clear").addEventListener("click", () => { estado.carrito = []; pintarTodo(); });
   $("okNew").addEventListener("click", () => { estado.carrito = []; estado.notas = ""; $("notas").value = ""; cerrarModales(); pintarTodo(); });
   $("okClose").addEventListener("click", cerrarModales);
+  $("waCerrar").addEventListener("click", cerrarModales);
+  $("waOtro").addEventListener("click", () => { estado.carrito = []; cerrarModales(); pintarTodo(); });
 
   // Abrir / cerrar ventanas
   const abrirPedido = () => { $("sheet").classList.add("open"); $("backdrop").classList.add("show"); };
   function cerrarModales() {
-    for (const id of ["itemModal", "okModal", "ownerModal"]) $(id).hidden = true;
+    for (const id of ["itemModal", "okModal", "ownerModal", "waModal"]) $(id).hidden = true;
     $("sheet").classList.remove("open"); $("backdrop").classList.remove("show");
   }
   $("openCart").addEventListener("click", abrirPedido);
@@ -538,7 +556,7 @@
   $("itemClose").addEventListener("click", () => { $("itemModal").hidden = true; });
   $("ownerBtn").addEventListener("click", () => { $("ownerModal").hidden = false; $("ownerNo").focus(); });
   $("ownerNo").addEventListener("click", () => { $("ownerModal").hidden = true; });
-  for (const id of ["itemModal", "okModal", "ownerModal"])
+  for (const id of ["itemModal", "okModal", "ownerModal", "waModal"])
     $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarModales(); });
 

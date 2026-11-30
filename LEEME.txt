@@ -164,3 +164,20 @@ Control panel:
   The message is always in Spanish (it goes to the owner).
 - "Descargar pagos": all payments as a CSV file for Excel / Google Sheets.
 
+
+15) PASTE A WHOLE MENU (fast setup)
+-----------------------------------
+In the owner panel, "Mi menú" > "Pegar un menú completo". Paste the menu text
+(from a Facebook post, a WhatsApp message, or a photo using "Copy text").
+It builds categories, dishes, prices, descriptions in parentheses, sizes
+("Chica $15 / Grande $25", "chico 70 mediano 85 grande 100"), flavor lists
+("Verde, rojo y rajas a $20"), and picks up the WhatsApp number, delivery fee
+and minimum order. There is a live preview before adding, and "Deshacer" after.
+
+Reading a PHOTO of a menu: "Subir foto del menú" (same panel). It cleans up the
+photo (dark backgrounds, dotted lines, shadows), reads it in the browser with
+Tesseract (free, no account; it downloads about 4 MB the first time), splits
+menus with 2 columns, and puts the text in the box so you can fix any letter
+before adding. Works best with a photo taken straight on, with good light.
+File: leer-foto.js
+

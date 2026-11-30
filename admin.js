@@ -292,6 +292,108 @@
     }
   });
 
+  // =================================================================
+  //  PEGAR UN MENÚ COMPLETO
+  // =================================================================
+  let leido = null;
+  function abrirImportar(si) {
+    $("importar").hidden = !si;
+    $("abrirImportar").hidden = si;
+    if (si) { $("impReemWrap").hidden = !borrador.menu.length; $("impTexto").focus(); vistaImportar(); }
+  }
+  $("abrirImportar").addEventListener("click", () => abrirImportar(true));
+  $("abrirFoto").addEventListener("click", () => { abrirImportar(true); $("impFoto").click(); });
+  $("impFotoBtn").addEventListener("click", () => $("impFoto").click());
+
+  // Leer fotos del menú
+  let leyendo = false;
+  function estadoFoto(texto, tipo) {
+    $("impEstado").hidden = !texto;
+    $("impEstado").textContent = texto || "";
+    $("impEstado").className = "imp-estado" + (tipo ? " " + tipo : "");
+  }
+  $("impFoto").addEventListener("change", async (e) => {
+    const fotos = [...e.target.files].filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name));
+    e.target.value = "";
+    if (!fotos.length || leyendo) return;
+    leyendo = true;
+    $("impFotoBtn").disabled = true;
+    let bajas = 0, alguna = false;
+    try {
+      for (let k = 0; k < fotos.length; k++) {
+        const de = fotos.length > 1 ? ` ${k + 1} de ${fotos.length}` : "";
+        estadoFoto(`Preparando la foto${de}…`);
+        const r = await leerFotoMenu(fotos[k], (m) => {
+          if (m.status === "limpiando") estadoFoto(`Limpiando la foto${de}…`);
+          else if (/loading|initializ/.test(m.status || "")) estadoFoto("Preparando el lector de fotos (solo tarda la primera vez)…");
+          else if (m.status === "recognizing text") estadoFoto(`Leyendo la foto${de}… ${Math.round((m.progress || 0) * 100)}%`);
+        });
+        if (r.confianza < 60) bajas++;
+        if (r.texto.trim()) {
+          alguna = true;
+          const ta = $("impTexto");
+          ta.value = (ta.value.trim() ? ta.value.trim() + "\n\n" : "") + r.texto;
+        }
+      }
+      vistaImportar();
+      if (!alguna) estadoFoto("No pude leer texto en la foto. Intenta con otra foto más de cerca y con más luz.", "mal");
+      else if (bajas) estadoFoto("Listo, pero la foto se ve algo borrosa: revisa el texto de la izquierda y corrige lo que esté mal.", "aviso");
+      else estadoFoto(`Listo: encontré ${leido.platillos.length} platillos. Revisa que los nombres y precios estén bien.`, "ok");
+    } catch (err) {
+      console.error(err);
+      estadoFoto(err.message === "no-imagen" ? "Ese archivo no es una foto que se pueda abrir. Prueba con una foto JPG o PNG." : "No se pudo cargar el lector de fotos. Revisa tu internet e intenta otra vez.", "mal");
+    } finally {
+      leyendo = false;
+      $("impFotoBtn").disabled = false;
+    }
+  });
+  $("impCancelar").addEventListener("click", () => { abrirImportar(false); estadoFoto(""); });
+  let esperaImp = 0;
+  $("impTexto").addEventListener("input", () => { clearTimeout(esperaImp); esperaImp = setTimeout(vistaImportar, 150); });
+  function vistaImportar() {
+    leido = leerMenuDeTexto($("impTexto").value);
+    const ps = leido.platillos;
+    $("impAgregar").disabled = !ps.length;
+    $("impAgregar").textContent = ps.length ? `Agregar ${ps.length} platillo${ps.length === 1 ? "" : "s"}` : "Agregar platillos";
+    if (!$("impTexto").value.trim()) { $("impPrev").innerHTML = `<p class="muted">Aquí aparece tu menú.</p>`; return; }
+    const cats = [...new Set(ps.map((p) => p.cat))];
+    let html = cats.map((c) => `<h4>${esc(c)}</h4><ul>${ps.filter((p) => p.cat === c).map((p) => `<li>
+        <span class="imp-dib">${dibujo({ ...p, tipo: "auto", color: COLORES[(p.nombre.length) % COLORES.length] }, "imp-svg")}</span>
+        <span><b>${esc(p.nombre)}</b>${p.desc ? `<small>${esc(p.desc)}</small>` : ""}${p.opciones.length ? `<small class="imp-tam">${p.opciones[0].valores.map((v) => `${esc(v.n)} ${dinero(p.precio + v.p)}`).join(" · ")}</small>` : ""}</span>
+        <span class="imp-precio">${p.opciones.length ? "desde " : ""}${dinero(p.precio)}</span></li>`).join("")}</ul>`).join("");
+    const extra = [];
+    if (leido.whatsapp) extra.push(`WhatsApp ${leido.whatsapp.replace(/(\d{2})(\d{4})(\d{4})/, "$1 $2 $3")}`);
+    if (leido.envio !== null) extra.push(leido.envio ? `Envío ${dinero(leido.envio)}` : "Envío gratis");
+    if (leido.minimo !== null) extra.push(`Mínimo ${dinero(leido.minimo)}`);
+    if (extra.length) html += `<p class="imp-extra">También encontré: ${esc(extra.join(" · "))}. Lo pongo en tus datos.</p>`;
+    if (leido.sinPrecio.length) html += `<p class="imp-aviso">No encontré precio en: ${leido.sinPrecio.slice(0, 4).map((x) => `«${esc(x.slice(0, 50))}»`).join(", ")}${leido.sinPrecio.length > 4 ? "…" : ""}. Agrégalos a mano si son platillos.</p>`;
+    if (!ps.length) html = `<p class="imp-aviso">Todavía no encuentro platillos. Escribe cada uno con su precio, por ejemplo «Pastor $18».</p>` + html;
+    $("impPrev").innerHTML = html;
+  }
+  $("impAgregar").addEventListener("click", () => {
+    if (!leido || !leido.platillos.length) return;
+    const antes = structuredClone({ menu: borrador.menu, negocio: borrador.negocio });
+    if ($("impReemplazar").checked && !$("impReemWrap").hidden) borrador.menu = [];
+    for (const p of leido.platillos)
+      borrador.menu.push({ id: nuevoId(p.nombre), cat: p.cat, nombre: p.nombre, desc: p.desc, precio: p.precio, tipo: "auto",
+        color: COLORES[borrador.menu.length % COLORES.length], agotado: false, foto: "", opciones: p.opciones, dias: [] });
+    const n = negocio();
+    if (leido.whatsapp && !/^52\d{10}$/.test(n.whatsapp || "")) n.whatsapp = "52" + leido.whatsapp;
+    if (leido.envio !== null) n.envio = leido.envio;
+    if (leido.minimo !== null) n.minimo = leido.minimo;
+    const cuantos = leido.platillos.length;
+    $("impTexto").value = ""; $("impReemplazar").checked = false;
+    abrirImportar(false);
+    pintarTodo();
+    marcar(true, `Agregaste ${cuantos} platillos. Revísalos y toca Guardar.`);
+    avisoConBoton(`Agregaste ${cuantos} platillos`, "Deshacer", () => {
+      borrador.menu = antes.menu; borrador.negocio = antes.negocio;
+      pintarTodo();
+      marcar(true, "Deshiciste el menú pegado.");
+    }, 8000);
+    irA("#platillos");
+  });
+
   // Buscar platillos en la lista
   function filtrarPlatillos() {
     const q = $("buscaPlato").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
