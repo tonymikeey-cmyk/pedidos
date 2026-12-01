@@ -41,6 +41,15 @@
       msgDatos: (n, u, c, panel, menu) => `${n}\nPanel: ${panel}\nUsuario: ${u}\nContraseña: ${c}\nMenú: ${menu}`,
       accesoTitulo: "Acceso del dueño", accesoTexto: "Si el dueño perdió su contraseña: pídele que entre al panel con una cuenta nueva; le aparecerá un código. Pégalo aquí y el negocio pasa a esa cuenta (la cuenta vieja deja de tener acceso).",
       codigoDueno: "Código de la cuenta nueva", darAcceso: "Pasar el negocio a esa cuenta", accesoListo: "Listo: el negocio ya es de la cuenta nueva.",
+      recortarFotos: "Recortar fotos de platillos", soltarTip: "También puedes arrastrar fotos a este cuadro.",
+      fotosListas: (n) => `${n} foto${n === 1 ? "" : "s"} de platillos lista${n === 1 ? "" : "s"}.`,
+      primeroMenu: "Primero sube o pega el menú (para saber qué platillos hay). Luego recorta sus fotos.",
+      menuOpcional: "Su menú (opcional)", leerFoto: "Subir foto del menú", fotoTip: "O pega el texto del menú abajo.",
+      leyendoFoto: (de, pct) => `Leyendo la foto${de}… ${pct}%`, preparandoLector: "Preparando el lector (solo tarda la primera vez)…",
+      fotoLista: "Listo. Revisa el texto y corrige lo que esté mal.", fotoBorrosa: "Listo, pero la foto se ve borrosa: revisa bien el texto.",
+      fotoNada: "No pude leer texto en esa foto. Prueba otra más de cerca y con más luz.", fotoError: "No se pudo leer la foto. Revisa tu internet.",
+      resumenMenu: (n, cats) => `Se agregarán ${n} platillo${n === 1 ? "" : "s"}: ${cats}.`, sinPlatillos: "Todavía no encuentro platillos. Cada uno con su precio, por ejemplo «Pastor $18».",
+      tambien: "También: ", conPlatillos: (n) => `Ya tiene ${n} platillos en su menú.`,
       volverMenu: "← Volver al menú", directorio: "Directorio", tuId: "El ID de esta cuenta:", copiarId: "Copiar ID", idCopiado: "ID copiado",
       entrarGoogleOtra: "Entrar con Google",
       quien: (c, g) => `Entraste como ${c} (${g ? "con Google" : "con usuario y contraseña"}).`,
@@ -122,6 +131,15 @@
       abrirPanel: "Open their panel to build the menu",
       accesoTitulo: "Owner access", accesoTexto: "If the owner lost their password: ask them to log in to the panel with a new account; they'll see a code. Paste it here and the business moves to that account (the old account loses access).",
       codigoDueno: "New account's code", darAcceso: "Move the business to that account", accesoListo: "Done: the business now belongs to the new account.",
+      recortarFotos: "Crop dish photos", soltarTip: "You can also drag photos into this box.",
+      fotosListas: (n) => `${n} dish photo${n === 1 ? "" : "s"} ready.`,
+      primeroMenu: "First upload or paste the menu (so we know the dishes). Then crop their photos.",
+      menuOpcional: "Their menu (optional)", leerFoto: "Upload menu photo", fotoTip: "Or paste the menu text below.",
+      leyendoFoto: (de, pct) => `Reading photo${de}… ${pct}%`, preparandoLector: "Getting the reader ready (only slow the first time)…",
+      fotoLista: "Done. Check the text and fix anything wrong.", fotoBorrosa: "Done, but the photo looks blurry: check the text carefully.",
+      fotoNada: "Couldn't read any text in that photo. Try a closer one with more light.", fotoError: "Couldn't read the photo. Check your internet.",
+      resumenMenu: (n, cats) => `${n} dish${n === 1 ? "" : "es"} will be added: ${cats}.`, sinPlatillos: "No dishes found yet. Each one with its price, e.g. “Pastor $18”.",
+      tambien: "Also: ", conPlatillos: (n) => `Their menu already has ${n} dishes.`,
       volverMenu: "← Back to the menu", directorio: "Directory", tuId: "This account's ID:", copiarId: "Copy ID", idCopiado: "ID copied",
       entrarGoogleOtra: "Sign in with Google",
       quien: (c, g) => `You're signed in as ${c} (${g ? "with Google" : "with username and password"}).`,
@@ -314,12 +332,80 @@
     $("nuevo").hidden = !si;
     if (si) {
       $("nuevoForm").hidden = false; $("nuevoListo").hidden = true; $("nErr").textContent = "";
-      for (const id of ["nNombre", "nSlug", "nUsuario"]) $(id).value = "";
+      for (const id of ["nNombre", "nSlug", "nUsuario", "nMenuTexto"]) $(id).value = "";
+      fotosNuevas = {}; pintarFotosNuevas();
+      resumenMenuNuevo(); $("nFotoEstado").textContent = t("fotoTip");
       $("nClave").value = claveNueva(); tocadoSlug = tocadoUsuario = false;
       $("nuevo").scrollIntoView({ block: "start", behavior: "smooth" });
       setTimeout(() => $("nNombre").focus(), 300);
     }
   }
+  // Menú del cliente nuevo: de una foto o pegado
+  function resumenMenuNuevo() {
+    const txt = $("nMenuTexto").value.trim();
+    if (!txt) { $("nMenuResumen").innerHTML = ""; return; }
+    const l = leerMenuDeTexto(txt);
+    if (!l.platillos.length) { $("nMenuResumen").innerHTML = `<p class="err">${esc(t("sinPlatillos"))}</p>`; return; }
+    const cats = [...new Set(l.platillos.map((p) => p.cat))].map((c) => `${c} (${l.platillos.filter((p) => p.cat === c).length})`).join(", ");
+    const extra = [];
+    if (l.whatsapp) extra.push("WhatsApp " + l.whatsapp);
+    if (l.envio !== null) extra.push((idioma === "en" ? "delivery " : "envío ") + dinero(l.envio));
+    if (l.minimo !== null) extra.push((idioma === "en" ? "minimum " : "mínimo ") + dinero(l.minimo));
+    $("nMenuResumen").innerHTML = `<p class="ok-msg">${esc(t("resumenMenu", l.platillos.length, cats))}</p>`
+      + `<ul class="nuevo-lista">${l.platillos.slice(0, 40).map((p) => `<li><span>${esc(p.nombre)}</span><b>${dinero(p.precio)}${p.opciones.length ? "+" : ""}</b></li>`).join("")}</ul>`
+      + (extra.length ? `<p class="muted">${esc(t("tambien") + extra.join(" · "))}</p>` : "");
+  }
+  let esperaMenu = 0;
+  $("nMenuTexto").addEventListener("input", () => { clearTimeout(esperaMenu); esperaMenu = setTimeout(() => { resumenMenuNuevo(); pintarFotosNuevas(); }, 150); });
+  // Fotos de platillos recortadas (se guardan al crear el cliente)
+  let fotosNuevas = {};
+  const platillosNuevos = () => armarPlatillos(leerMenuDeTexto($("nMenuTexto").value).platillos);
+  function pintarFotosNuevas() {
+    const ids = new Set(platillosNuevos().map((p) => p.id));
+    const n = Object.keys(fotosNuevas).filter((id) => ids.has(id)).length;
+    $("nFotosListas").textContent = n ? t("fotosListas", n) : "";
+  }
+  function recortarNuevo(fotos) {
+    const ps = platillosNuevos();
+    if (!ps.length) { $("nFotoEstado").textContent = t("primeroMenu"); return; }
+    abrirRecortador({
+      archivos: fotos, platillos: ps, conFoto: new Set(Object.keys(fotosNuevas)),
+      alTerminar: (mapa) => { Object.assign(fotosNuevas, mapa); pintarFotosNuevas(); },
+    });
+  }
+  $("nRecorteBtn").addEventListener("click", () => $("nRecorte").click());
+  $("nRecorte").addEventListener("change", (e) => { const f = [...e.target.files]; e.target.value = ""; if (f.length) recortarNuevo(f); });
+  zonaParaSoltar(document.querySelector(".nuevo-menu"), (fotos) =>
+    preguntarFotos(document.querySelector(".nuevo-menu"), fotos, { leer: leerFotosNuevo, recortar: recortarNuevo }));
+
+  $("nFotoBtn").addEventListener("click", () => $("nFoto").click());
+  $("nFoto").addEventListener("change", (e) => {
+    const fotos = [...e.target.files];
+    e.target.value = "";
+    leerFotosNuevo(fotos);
+  });
+  async function leerFotosNuevo(fotos) {
+    if (!fotos.length) return;
+    $("nFotoBtn").disabled = true;
+    let alguna = false, borrosa = false;
+    try {
+      for (let k = 0; k < fotos.length; k++) {
+        const de = fotos.length > 1 ? ` ${k + 1}/${fotos.length}` : "";
+        const r = await leerFotoMenu(fotos[k], (m) => {
+          if (/loading|initializ/.test(m.status || "")) $("nFotoEstado").textContent = t("preparandoLector");
+          else if (m.status === "recognizing text") $("nFotoEstado").textContent = t("leyendoFoto", de, Math.round((m.progress || 0) * 100));
+        });
+        if (r.confianza < 60) borrosa = true;
+        if (r.texto.trim()) { alguna = true; const ta = $("nMenuTexto"); ta.value = (ta.value.trim() ? ta.value.trim() + "\n\n" : "") + r.texto; }
+      }
+      $("nFotoEstado").textContent = !alguna ? t("fotoNada") : borrosa ? t("fotoBorrosa") : t("fotoLista");
+      resumenMenuNuevo();
+    } catch (err) {
+      console.error(err);
+      $("nFotoEstado").textContent = t("fotoError");
+    } finally { $("nFotoBtn").disabled = false; }
+  }
+
   $("nuevoBtn").addEventListener("click", () => abrirNuevo(true));
   $("nuevoCerrar").addEventListener("click", () => abrirNuevo(false));
   $("nGenerar").addEventListener("click", () => { $("nClave").value = claveNueva(); });
@@ -333,7 +419,7 @@
   $("nuevoForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     $("nBtn").disabled = true; $("nBtn").textContent = t("creando");
-    const datos = { nombre: $("nNombre").value, slug: $("nSlug").value, usuario: $("nUsuario").value, clave: $("nClave").value };
+    const datos = { nombre: $("nNombre").value, slug: $("nSlug").value, usuario: $("nUsuario").value, clave: $("nClave").value, menuTexto: $("nMenuTexto").value, fotos: fotosNuevas };
     const r = await crearClienteNuevo(datos);
     $("nBtn").disabled = false; $("nBtn").textContent = t("crearCliente");
     if (!r.ok) { $("nErr").textContent = authMsg(r.error); return; }
@@ -341,7 +427,7 @@
     const texto = TXT.es.msgDatos(datos.nombre.trim(), r.usuario, datos.clave, panel, menu);
     $("nuevoForm").hidden = true;
     $("nuevoListo").hidden = false;
-    $("nuevoListo").innerHTML = `<p class="ok-msg">${esc(t("clienteListo", datos.nombre.trim()))}</p>
+    $("nuevoListo").innerHTML = `<p class="ok-msg">${esc(t("clienteListo", datos.nombre.trim()))}${r.platillos ? " " + esc(t("conPlatillos", r.platillos)) : ""}</p>
       <p class="muted">${esc(t("datosAcceso"))}</p>
       <pre class="datos-acceso">${esc(texto)}</pre>
       <div class="nuevo-acc"><button class="primary" type="button" id="nCopiar">${esc(t("copiarDatos"))}</button>

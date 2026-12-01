@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261130-2000">
+<link rel="stylesheet" href="styles.css?v=20261130-2100">
 </head>
 <body class="admin-body ctl-body">
 
@@ -73,6 +73,20 @@
         <label class="field"><span data-t="usuario">Usuario</span> <input id="nUsuario" type="text" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="donpepe"></label>
         <label class="field"><span data-t="contrasena">Contraseña</span>
           <span class="clave-gen"><input id="nClave" type="text" autocomplete="off" spellcheck="false"><button class="ghost" id="nGenerar" type="button" data-t="otra">Otra</button></span></label>
+        <div class="ctl-ancho nuevo-menu">
+          <b data-t="menuOpcional">Su menú (opcional)</b>
+          <div class="imp-foto">
+            <button class="ghost" id="nFotoBtn" type="button" data-t="leerFoto">Subir foto del menú</button>
+            <input id="nFoto" type="file" accept="image/*" multiple hidden>
+            <button class="ghost" id="nRecorteBtn" type="button" data-t="recortarFotos">Recortar fotos de platillos</button>
+            <input id="nRecorte" type="file" accept="image/*" multiple hidden>
+            <span class="muted" id="nFotoEstado" data-t="fotoTip">O pega el texto del menú abajo.</span>
+          </div>
+          <textarea id="nMenuTexto" rows="7" spellcheck="false" placeholder="TACOS&#10;Pastor $18&#10;Asada $20&#10;&#10;BEBIDAS&#10;Agua fresca: chica $15 / grande $25"></textarea>
+          <div class="nuevo-resumen" id="nMenuResumen"></div>
+          <p class="ok-msg" id="nFotosListas"></p>
+          <p class="soltar-tip" data-t="soltarTip">También puedes arrastrar fotos a este cuadro.</p>
+        </div>
         <p class="err ctl-ancho" id="nErr" role="alert"></p>
         <button class="primary ctl-ancho" id="nBtn" type="submit" data-t="crearCliente">Crear cliente</button>
       </form>
@@ -120,11 +134,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261130-2000"></script>
-<script src="menu.js?v=20261130-2000"></script>
-<script src="comun.js?v=20261130-2000"></script>
-<script src="servicio.js?v=20261130-2000"></script>
-<script src="datos.js?v=20261130-2000"></script>
-<script src="control.js?v=20261130-2000"></script>
+<script src="firebase-config.js?v=20261130-2100"></script>
+<script src="menu.js?v=20261130-2100"></script>
+<script src="comun.js?v=20261130-2100"></script>
+<script src="servicio.js?v=20261130-2100"></script>
+<script src="datos.js?v=20261130-2100"></script>
+<script src="recortar.js?v=20261130-2100"></script>
+<script src="leer-foto.js?v=20261130-2100"></script>
+<script src="control.js?v=20261130-2100"></script>
 </body>
 </html>

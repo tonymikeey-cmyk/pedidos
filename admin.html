@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261130-2000">
+<link rel="stylesheet" href="styles.css?v=20261130-2100">
 </head>
 <body class="admin-body">
 
@@ -240,7 +240,9 @@
       <div class="imp-abre">
         <button class="primary" id="abrirFoto" type="button">Subir foto del menú</button>
         <button class="ghost" id="abrirImportar" type="button">Pegar el texto</button>
-        <span class="muted">¿Ya tienes tu menú en una foto o escrito? Súbelo y se arma solo, con categorías, precios y tamaños.</span>
+        <button class="ghost" id="abrirRecorte" type="button">Recortar fotos de platillos</button>
+        <input id="recorteFoto" type="file" accept="image/*" multiple hidden>
+        <span class="muted">¿Ya tienes tu menú en una foto o escrito? Súbelo y se arma solo, con categorías, precios y tamaños. ¿Una imagen con fotos de tu comida? Recórtalas y ponlas en cada platillo. También puedes arrastrar fotos aquí.</span>
       </div>
       <section class="importar" id="importar" hidden aria-labelledby="impTitulo">
         <h3 id="impTitulo">Agregar tu menú completo</h3>
@@ -345,13 +347,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261130-2000"></script>
-<script src="menu.js?v=20261130-2000"></script>
-<script src="comun.js?v=20261130-2000"></script>
+<script src="firebase-config.js?v=20261130-2100"></script>
+<script src="menu.js?v=20261130-2100"></script>
+<script src="comun.js?v=20261130-2100"></script>
 <!-- Para probar sin internet, cambia datos.js por datos-demo.js -->
-<script src="servicio.js?v=20261130-2000"></script>
-<script src="datos.js?v=20261130-2000"></script>
-<script src="leer-foto.js?v=20261130-2000"></script>
-<script src="admin.js?v=20261130-2000"></script>
+<script src="servicio.js?v=20261130-2100"></script>
+<script src="datos.js?v=20261130-2100"></script>
+<script src="recortar.js?v=20261130-2100"></script>
+<script src="leer-foto.js?v=20261130-2100"></script>
+<script src="admin.js?v=20261130-2100"></script>
 </body>
 </html>

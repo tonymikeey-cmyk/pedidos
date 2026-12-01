@@ -213,3 +213,10 @@ One-time setup (do these BEFORE uploading the new files):
 Logging in to a client's panel in the same browser logs you out of the
 control panel; use an incognito window for client panels.
 
+CROP DISH PHOTOS (recortar.js): "Recortar fotos de platillos" in the owner
+panel (Mi menú) and in the control panel's "Nuevo cliente". Upload one or
+more images (e.g. a menu with food pictures), drag a box over each food
+picture, tap which dish it is, then "Listo". In the owner panel press Guardar
+afterwards. You can also DRAG photos onto those boxes: it asks whether to read
+the menu text or crop dish photos.
+

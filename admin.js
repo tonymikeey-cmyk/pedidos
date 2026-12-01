@@ -344,10 +344,14 @@
     $("impEstado").textContent = texto || "";
     $("impEstado").className = "imp-estado" + (tipo ? " " + tipo : "");
   }
-  $("impFoto").addEventListener("change", async (e) => {
+  $("impFoto").addEventListener("change", (e) => {
     const fotos = [...e.target.files].filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name));
     e.target.value = "";
+    leerFotosDeMenu(fotos);
+  });
+  async function leerFotosDeMenu(fotos) {
     if (!fotos.length || leyendo) return;
+    if ($("importar").hidden) abrirImportar(true);
     leyendo = true;
     $("impFotoBtn").disabled = true;
     let bajas = 0, alguna = false;
@@ -378,7 +382,30 @@
       leyendo = false;
       $("impFotoBtn").disabled = false;
     }
-  });
+  }
+
+  // Recortar fotos de platillos de una o varias imágenes
+  function recortarFotos(fotos) {
+    if (!borrador.menu.length) { avisoConBoton("Primero agrega tus platillos (o lee tu menú). Luego recorta sus fotos.", null, null, 4000); return; }
+    abrirRecortador({
+      archivos: fotos,
+      platillos: borrador.menu.map((p) => ({ id: p.id, nombre: p.nombre, cat: p.cat })),
+      conFoto: new Set(borrador.menu.filter((p) => p.foto).map((p) => p.id)),
+      alTerminar: (mapa) => {
+        let n = 0;
+        for (const p of borrador.menu) if (mapa[p.id]) { p.foto = mapa[p.id]; n++; }
+        pintarMenu(); pintarVistaPrevia();
+        marcar(true, `Pusiste ${n} foto${n === 1 ? "" : "s"}. No olvides guardar.`);
+        irA("#platillos");
+      },
+    });
+  }
+  $("abrirRecorte").addEventListener("click", () => $("recorteFoto").click());
+  $("recorteFoto").addEventListener("change", (e) => { const f = [...e.target.files]; e.target.value = ""; if (f.length) recortarFotos(f); });
+
+  // Arrastrar fotos: al cuadro de "Subir foto del menú" o al panel de pegar
+  for (const zona of [document.querySelector(".imp-abre"), $("importar")])
+    zonaParaSoltar(zona, (fotos) => preguntarFotos(zona, fotos, { leer: leerFotosDeMenu, recortar: recortarFotos }));
   $("impCancelar").addEventListener("click", () => { abrirImportar(false); estadoFoto(""); });
   let esperaImp = 0;
   $("impTexto").addEventListener("input", () => { clearTimeout(esperaImp); esperaImp = setTimeout(vistaImportar, 150); });

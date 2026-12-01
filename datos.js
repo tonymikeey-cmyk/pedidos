@@ -147,6 +147,7 @@ function mensajeAuth(e) {
   if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") return "Cerraste la ventana de Google antes de terminar.";
   if (c === "auth/popup-blocked") return "El navegador bloqueó la ventana de Google. Permite ventanas emergentes e intenta otra vez.";
   if (c === "auth/unauthorized-domain") return "Esta página no está autorizada en Firebase (Authentication → Settings → Authorized domains).";
+  if (c === "auth/admin-restricted-operation") return "Firebase no deja crear cuentas nuevas. Actívalo en Authentication → Settings → User actions → «Enable create (sign-up)».";
   if (c === "auth/operation-not-allowed") return "Ese tipo de acceso no está activado en Firebase (Authentication → Sign-in method).";
   if (c === "auth/too-many-requests") return "Demasiados intentos. Espera unos minutos.";
   if (c === "auth/network-request-failed") return "No hay internet. Revisa tu conexión.";
@@ -199,7 +200,7 @@ const miCodigo = () => (auth && auth.currentUser ? auth.currentUser.uid : "");
 
 // Crea la cuenta (usuario + contraseña) y el negocio de un cliente, sin sacarte de tu sesión.
 // Usa una segunda conexión a Firebase que entra como el cliente solo para crear su negocio.
-async function crearClienteNuevo({ usuario, clave, slug, nombre }) {
+async function crearClienteNuevo({ usuario, clave, slug, nombre, menuTexto, fotos }) {
   usuario = limpiarUsuario(usuario); slug = limpiarSlug(slug);
   if (!usuarioValido(usuario)) return { ok: false, error: "El usuario debe tener de 3 a 30 letras o números (sin espacios)." };
   if (String(clave).length < 6) return { ok: false, error: "La contraseña debe tener al menos 6 caracteres." };
@@ -213,13 +214,31 @@ async function crearClienteNuevo({ usuario, clave, slug, nombre }) {
     base.negocio.nombre = String(nombre).trim();
     base.negocio.descripcion = "";
     base.negocio.marca.tira = false;
-    await otra.firestore().collection("negocios").doc(slug)
+    // Si traía menú (de una foto o texto), ya se crea con sus platillos
+    const leido = menuTexto ? leerMenuDeTexto(menuTexto) : null;
+    if (leido && leido.platillos.length) {
+      base.menu = armarPlatillos(leido.platillos);
+      base.negocio.categorias = [...new Set(base.menu.map((p) => p.cat))];
+      if (leido.whatsapp) base.negocio.whatsapp = "52" + leido.whatsapp;
+      if (leido.envio !== null) base.negocio.envio = leido.envio;
+      if (leido.minimo !== null) base.negocio.minimo = leido.minimo;
+    }
+    base.menu = base.menu.map(({ foto, ...resto }) => resto);      // las fotos van aparte
+    const fs2 = otra.firestore();
+    await fs2.collection("negocios").doc(slug)
       .set({ ...base, duenos: [cred.user.uid], creado: firebase.firestore.FieldValue.serverTimestamp() });
+    // Fotos recortadas de los platillos (una por documento, como las sube el dueño)
+    const ids = new Set(base.menu.map((p) => p.id));
+    for (const [id, data] of Object.entries(fotos || {}))
+      if (ids.has(id) && imgSegura(data) && data.length < 500000)
+        await fs2.collection("fotos").doc(`${slug}__${id}`).set({ negocio: slug, item: id, data });
     await otra.auth().signOut();
-    return { ok: true, uid: cred.user.uid, usuario, slug };
+    return { ok: true, uid: cred.user.uid, usuario, slug, platillos: base.menu.length };
   } catch (e) {
     console.error(e);
-    return { ok: false, error: e && e.code && e.code.startsWith("auth/") ? mensajeAuth(e) : "No se pudo crear el negocio. Revisa tu internet e intenta otra vez." };
+    let error = e && e.code && e.code.startsWith("auth/") ? mensajeAuth(e) : "No se pudo crear el negocio. Revisa tu internet e intenta otra vez.";
+    if (error === "No se pudo entrar. Intenta otra vez.") error = "No se pudo crear la cuenta del cliente.";
+    return { ok: false, error: error + (e && e.code ? ` (código: ${e.code})` : "") };
   } finally {
     try { await otra.delete(); } catch (e) {}
   }

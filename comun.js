@@ -3,7 +3,7 @@
 // =====================================================================
 
 // Versión del código: cámbiala en cada actualización (y el ?v= en los .html) para saber cuál está en línea
-const VERSION = "30 nov 2026 · 20:00";
+const VERSION = "30 nov 2026 · 21:00";
 
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -735,4 +735,17 @@ function leerMenuDeTexto(texto) {
     ultimo = p;
   }
   return res;
+}
+
+// Platillos leídos de un texto/foto → platillos listos para el menú
+const COLORES_MENU = ["#6f9e34", "#b8321e", "#e8839f", "#f2c230", "#5a2a1a", "#4f7a2a"];
+function armarPlatillos(lista) {
+  const usados = new Set();
+  return (lista || []).map((p, k) => {
+    let id = String(p.nombre).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "platillo";
+    while (usados.has(id)) id += "-" + k;
+    usados.add(id);
+    return { id, cat: p.cat, nombre: p.nombre, desc: p.desc || "", precio: p.precio, tipo: "auto",
+      color: COLORES_MENU[k % COLORES_MENU.length], agotado: false, foto: "", opciones: p.opciones || [], dias: [] };
+  });
 }
