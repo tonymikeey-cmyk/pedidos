@@ -689,3 +689,23 @@ img{max-width:100%}
 .imp-estado.ok{border-color:var(--wa);color:var(--wa)}
 .imp-estado.aviso{border-color:var(--masa)}
 .imp-estado.mal{border-color:var(--chile);color:var(--chile)}
+
+/* Mi cuenta */
+.clave-form{display:grid;gap:10px;max-width:420px}
+.clave-form h3{margin:4px 0 0}
+.ok-msg{color:var(--wa);font-weight:700;margin:0}
+.codigo-cuenta{font-size:13px;overflow-wrap:anywhere;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line)}
+
+/* Panel de control: Google, nuevo cliente */
+.google-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px}
+.google-btn svg{width:24px;height:24px;background:#fff;border-radius:50%;padding:2px}
+.nuevo-card{border:2px solid var(--wa)}
+.clave-gen{display:flex;gap:8px}
+.clave-gen input{flex:1;min-width:0}
+.datos-acceso{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.nuevo-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn-link{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;text-decoration:none;font-weight:800}
+
+.id-box{display:grid;gap:6px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px dashed var(--line)}
+.id-box code{font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all;font-weight:700}
+.id-box .ghost{justify-self:start}

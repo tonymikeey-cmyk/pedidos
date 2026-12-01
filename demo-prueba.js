@@ -158,12 +158,10 @@
   // ---------- La invitación: después de un rato y de bajar un poco ----------
   const inicio = Date.now();
   let invitado = false;
-  try { invitado = sessionStorage.getItem("invitado-prueba") === "1"; } catch (e) {}
 
   function cerrarInvitacion() {
     $("invita").hidden = true;
-    invitado = true;
-    try { sessionStorage.setItem("invitado-prueba", "1"); } catch (e) {}
+    invitado = true;   // no vuelve a salir en esta visita; la próxima vez que abran la página, sí
   }
   function revisarInvitacion() {
     if (invitado || !$("prueba").hidden) return;

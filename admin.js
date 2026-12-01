@@ -40,7 +40,12 @@
   async function mostrar() {
     if (!(await estaDentro())) { pantalla("login"); $("correo").focus(); return; }
     const slug = await miNegocio();
-    if (!slug) { pantalla("crear"); $("crearNombre").focus(); return; }
+    if (!slug) {
+      pantalla("crear");
+      $("crearCodigo").textContent = `¿Ya tenías un negocio y perdiste tu acceso? No crees otro: mándanos este código por WhatsApp y te lo pasamos a esta cuenta: ${miCodigo()}`;
+      $("crearNombre").focus();
+      return;
+    }
     pantalla("panel");
     await arrancarPanel();
   }
@@ -59,10 +64,36 @@
   });
 
   $("olvide").addEventListener("click", async () => {
-    const correo = $("correo").value.trim();
-    if (!correo) { $("loginErr").textContent = "Escribe tu correo arriba y vuelve a tocar \"Olvidé mi contraseña\"."; return; }
-    const r = await recuperarClave(correo);
-    $("loginErr").textContent = r.ok ? `Te mandamos un correo a ${correo} para cambiar tu contraseña.` : r.error;
+    const usuario = $("correo").value.trim();
+    const ayuda = () => {
+      const el = $("loginErr");
+      el.textContent = "Escríbenos por WhatsApp y te ayudamos a recuperar tu acceso: ";
+      if (typeof SERVICIO !== "undefined" && SERVICIO.whatsapp) {
+        const a = document.createElement("a");
+        a.href = `https://wa.me/${SERVICIO.whatsapp}?text=${encodeURIComponent("Hola, olvidé la contraseña de mi panel." + (usuario ? " Mi usuario es: " + usuario : ""))}`;
+        a.target = "_blank"; a.rel = "noopener"; a.textContent = "abrir WhatsApp";
+        el.appendChild(a);
+      }
+    };
+    if (!usuario || !usuario.includes("@")) { ayuda(); return; }      // cuentas de usuario: no tienen correo
+    const r = await recuperarClave(usuario);
+    if (r.sinCorreo) { ayuda(); return; }
+    $("loginErr").textContent = r.ok ? `Te mandamos un correo a ${usuario} para cambiar tu contraseña.` : r.error;
+  });
+
+  // Mi cuenta: cambiar contraseña
+  $("claveForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = $("claveMsg");
+    msg.className = "err";
+    if ($("claveNueva").value !== $("claveNueva2").value) { msg.textContent = "Las dos contraseñas nuevas no son iguales."; return; }
+    $("claveBtn").disabled = true;
+    const r = await cambiarClave($("claveActual").value, $("claveNueva").value);
+    $("claveBtn").disabled = false;
+    if (!r.ok) { msg.textContent = r.error; return; }
+    for (const id of ["claveActual", "claveNueva", "claveNueva2"]) $(id).value = "";
+    msg.className = "ok-msg";
+    msg.textContent = "Listo, tu contraseña cambió. Úsala la próxima vez que entres.";
   });
 
   const cerrarSesion = async () => { await salir(); guardado = borrador = null; marcarSinCambios(); mostrar(); };
@@ -105,11 +136,12 @@
       : `Tu pago venció el ${fechaBonita(v)}. Tu menú se pausará el ${fechaBonita(sumarDias(guardado.activoHasta, 1))} si no se registra el pago.`;
     qrHecho = false;
     $("buscaPlato").value = "";
+    $("cuentaNombre").textContent = nombreDeCuenta();
     pintarTodo();
     marcar(false, undefined, true);
     revisarBorradorLocal();
     // Tutorial: la primera vez, o si llegaste con #tutorial desde "Pagos y ayuda"
-    if (location.hash === "#tutorial" || !tourVisto("tour-panel")) {
+    if (MODO_DEMO || location.hash === "#tutorial" || !tourVisto("tour-panel")) {   // en el demo, siempre
       if (location.hash === "#tutorial") history.replaceState(null, "", location.pathname + location.search);
       setTimeout(tutorial, 700);
     }

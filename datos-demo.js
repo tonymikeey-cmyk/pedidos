@@ -66,3 +66,14 @@ async function cargarDirectorio() { return [{ slug: "demo", ...(await cargarDato
 async function esAdministrador() { return false; }
 async function crearNegocio() { return { ok: true }; }
 const enlaceDelMenu = () => new URL("index.html", location.href).href;
+
+// ---------- Cuentas (en el modo demo no hacen nada de verdad) ----------
+const limpiarUsuario = (t) => String(t || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+const usuarioValido = (u) => /^[a-z0-9][a-z0-9._-]{2,29}$/.test(u);
+const nombreDeCuenta = () => "demo";
+const miCodigo = () => "codigo-demo";
+async function cambiarClave() { return { ok: false, error: "En el modo demo no se cambian contraseñas." }; }
+async function entrarConGoogle() { return { ok: false, error: "El panel de control no funciona en el modo demo." }; }
+async function entroConGoogle() { return false; }
+async function crearClienteNuevo() { return { ok: false, error: "No disponible en el modo demo." }; }
+async function darAccesoA() { return { ok: false, error: "No disponible en el modo demo." }; }

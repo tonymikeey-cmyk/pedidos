@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261130-1800">
+<link rel="stylesheet" href="styles.css?v=20261130-2000">
 </head>
 <body class="admin-body">
 
@@ -19,9 +19,9 @@
 <section id="login" class="login" hidden>
   <form id="loginForm" class="login-card" novalidate>
     <h1>Panel del dueño</h1>
-    <p>Entra con el correo y la contraseña de tu negocio.</p>
-    <label class="field">Correo
-      <input id="correo" type="email" autocomplete="username" inputmode="email">
+    <p>Entra con el usuario y la contraseña de tu negocio.</p>
+    <label class="field">Usuario
+      <input id="correo" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ej. donpepe">
     </label>
     <label class="field">Contraseña
       <input id="clave" type="password" autocomplete="current-password">
@@ -29,7 +29,7 @@
     <p id="loginErr" class="err" role="alert"></p>
     <button class="primary big-btn" id="loginBtn" type="submit">Entrar</button>
     <button class="clear" id="olvide" type="button" style="justify-self:start;padding:0">Olvidé mi contraseña</button>
-    <p class="demo-hint" id="demoHint" hidden>Modo demo: cualquier correo, contraseña 1234.</p>
+    <p class="demo-hint" id="demoHint" hidden>Modo demo: cualquier usuario, contraseña 1234.</p>
     <a class="back" href="index.html" data-volver="index.html">← Volver al menú</a>
   </form>
 </section>
@@ -39,6 +39,7 @@
   <form id="crearForm" class="login-card" novalidate>
     <h1>Crea tu negocio</h1>
     <p>Tu cuenta todavía no tiene un negocio. Dale un nombre y elige su enlace.</p>
+    <p class="muted codigo-cuenta" id="crearCodigo"></p>
     <label class="field">Nombre del negocio
       <input id="crearNombre" type="text" placeholder="Ej. Taquería Don Pepe">
     </label>
@@ -306,6 +307,21 @@
       </div>
     </section>
 
+    <!-- ---------- Mi cuenta ---------- -->
+    <section class="card" id="cuenta-card">
+      <div class="card-head"><h2>Mi cuenta</h2></div>
+      <p>Entraste como <b id="cuentaNombre"></b>.</p>
+      <form id="claveForm" class="clave-form" novalidate>
+        <h3>Cambiar mi contraseña</h3>
+        <label class="field">Contraseña actual <input id="claveActual" type="password" autocomplete="current-password"></label>
+        <label class="field">Contraseña nueva (mínimo 6) <input id="claveNueva" type="password" autocomplete="new-password" minlength="6"></label>
+        <label class="field">Escríbela otra vez <input id="claveNueva2" type="password" autocomplete="new-password"></label>
+        <p id="claveMsg" class="err" role="alert"></p>
+        <button class="primary" id="claveBtn" type="submit">Cambiar contraseña</button>
+      </form>
+      <p class="muted">Guárdala en un lugar seguro. Si la olvidas, escríbenos por WhatsApp desde «Pagos y ayuda».</p>
+    </section>
+
     <button id="reset" class="clear" type="button" hidden>Restaurar el menú de ejemplo</button>
     <p class="version" id="version"></p>
   </main>
@@ -329,12 +345,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261130-1800"></script>
-<script src="menu.js?v=20261130-1800"></script>
-<script src="comun.js?v=20261130-1800"></script>
+<script src="firebase-config.js?v=20261130-2000"></script>
+<script src="menu.js?v=20261130-2000"></script>
+<script src="comun.js?v=20261130-2000"></script>
 <!-- Para probar sin internet, cambia datos.js por datos-demo.js -->
-<script src="datos.js?v=20261130-1800"></script>
-<script src="leer-foto.js?v=20261130-1800"></script>
-<script src="admin.js?v=20261130-1800"></script>
+<script src="servicio.js?v=20261130-2000"></script>
+<script src="datos.js?v=20261130-2000"></script>
+<script src="leer-foto.js?v=20261130-2000"></script>
+<script src="admin.js?v=20261130-2000"></script>
 </body>
 </html>

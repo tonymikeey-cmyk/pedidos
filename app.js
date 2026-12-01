@@ -560,6 +560,21 @@
     $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarModales(); });
 
+  // Menú de ejemplo abierto en su propia página: un recorrido corto cada vez que se abre (se puede saltar)
+  if (MODO_DEMO && window.parent === window && !new URLSearchParams(location.search).has("prueba")) {
+    setTimeout(() => iniciarTour({
+      clave: "tour-ejemplo",
+      pasos: [
+        { el: null, titulo: "Este es un menú de ejemplo", texto: "Así lo ven tus clientes cuando abren tu enlace. Te enseño cómo piden, en un minuto." },
+        { el: "#bizName", titulo: "Tu negocio", texto: "Tu nombre, tu horario y si estás abierto ahora. Los colores, el logo y el fondo los eliges tú." },
+        { el: "#cats", titulo: "Tus categorías", texto: "Tus clientes brincan directo a lo que buscan: tamales, bebidas, postres…" },
+        { el: "#menu .item", titulo: "Tus platillos", texto: "Con foto o dibujo, precio, tamaños y extras. Tocan «+» para agregar." },
+        { el: innerWidth < 900 ? "#bar" : "#sheet", titulo: "Su pedido, ya sumado", texto: "Ven el total con el envío, escriben su nombre y dirección, y eligen cómo pagan." },
+        { el: null, titulo: "Te llega por WhatsApp", texto: "Al tocar «Enviar pedido», te llega un mensaje ordenado a tu WhatsApp. ¡Pruébalo: agrega algo y toca Enviar!" },
+      ],
+    }), 900);
+  }
+
   // Modo "prueba" (dentro de demo.html): la página demo le manda nombre, colores y precios en vivo
   if (MODO_DEMO && new URLSearchParams(location.search).has("prueba")) {
     $("ownerBtn").hidden = true;

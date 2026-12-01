@@ -120,11 +120,34 @@ async function guardarDatos(datos) {
 async function borrarDatos() {} // en la versión real no se borra nada desde el panel
 
 // ---------- Acceso del dueño ----------
+// ---------- Usuarios sin correo ----------
+// Los dueños entran con un nombre de usuario. Por dentro, Firebase necesita algo con forma de correo,
+// así que "donpepe" se guarda como "donpepe@usuarios.pedidos.invalid". El dominio .invalid está
+// reservado: nadie lo puede registrar, así que nunca llega (ni se puede robar) un correo a esas cuentas.
+const DOMINIO_USUARIOS = "usuarios.pedidos.invalid";
+const limpiarUsuario = (t) => String(t || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/\s+/g, "").replace(/[^a-z0-9._-]/g, "");
+const usuarioValido = (u) => /^[a-z0-9][a-z0-9._-]{2,29}$/.test(u);
+const aCorreo = (t) => (String(t || "").includes("@") ? String(t).trim().toLowerCase() : limpiarUsuario(t) + "@" + DOMINIO_USUARIOS);
+const esCuentaDeUsuario = (correo) => String(correo || "").toLowerCase().endsWith("@" + DOMINIO_USUARIOS);
+// Lo que se muestra: "donpepe" o el correo, si es una cuenta vieja con correo
+function nombreDeCuenta() {
+  const c = (auth && auth.currentUser && auth.currentUser.email) || "";
+  return esCuentaDeUsuario(c) ? c.split("@")[0] : c;
+}
+
 function mensajeAuth(e) {
   const c = e && e.code;
   if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-login-credentials"].includes(c))
-    return "Correo o contraseña incorrectos.";
-  if (c === "auth/invalid-email") return "Ese correo no es válido.";
+    return "Usuario o contraseña incorrectos.";
+  if (c === "auth/invalid-email") return "Ese usuario no es válido. Usa solo letras, números, punto o guion.";
+  if (c === "auth/email-already-in-use") return "Ese usuario ya existe. Elige otro.";
+  if (c === "auth/weak-password") return "La contraseña debe tener al menos 6 caracteres.";
+  if (c === "auth/requires-recent-login") return "Por seguridad, sal y vuelve a entrar antes de cambiar la contraseña.";
+  if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") return "Cerraste la ventana de Google antes de terminar.";
+  if (c === "auth/popup-blocked") return "El navegador bloqueó la ventana de Google. Permite ventanas emergentes e intenta otra vez.";
+  if (c === "auth/unauthorized-domain") return "Esta página no está autorizada en Firebase (Authentication → Settings → Authorized domains).";
+  if (c === "auth/operation-not-allowed") return "Ese tipo de acceso no está activado en Firebase (Authentication → Sign-in method).";
   if (c === "auth/too-many-requests") return "Demasiados intentos. Espera unos minutos.";
   if (c === "auth/network-request-failed") return "No hay internet. Revisa tu conexión.";
   return "No se pudo entrar. Intenta otra vez.";
@@ -135,9 +158,79 @@ const authListo = auth
   ? new Promise((listo) => { const quitar = auth.onAuthStateChanged((u) => { quitar(); listo(u); }); })
   : Promise.resolve(null);
 
-async function entrar(correo, clave) {
+async function entrar(usuario, clave) {
+  const correo = aCorreo(usuario);
+  if (!correo.includes("@") || correo.startsWith("@")) return { ok: false, error: "Escribe tu usuario." };
   try { await auth.signInWithEmailAndPassword(correo, clave); return { ok: true }; }
   catch (e) { return { ok: false, error: mensajeAuth(e) }; }
+}
+
+// Cambiar la contraseña (pide la actual para confirmar que eres tú)
+async function cambiarClave(actual, nueva) {
+  const u = auth && auth.currentUser;
+  if (!u) return { ok: false, error: "Entra a tu panel primero." };
+  if (String(nueva).length < 6) return { ok: false, error: "La contraseña nueva debe tener al menos 6 caracteres." };
+  try {
+    await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, actual));
+    await u.updatePassword(nueva);
+    return { ok: true };
+  } catch (e) {
+    if (["auth/invalid-credential", "auth/wrong-password", "auth/invalid-login-credentials"].includes(e && e.code))
+      return { ok: false, error: "Tu contraseña actual no es correcta." };
+    return { ok: false, error: mensajeAuth(e) };
+  }
+}
+
+// ---------- Solo para el administrador ----------
+// Entrar con Google (así tu cuenta queda protegida por la verificación en 2 pasos de Google)
+async function entrarConGoogle() {
+  try {
+    const prov = new firebase.auth.GoogleAuthProvider();
+    prov.setCustomParameters({ prompt: "select_account" });
+    await auth.signInWithPopup(prov);
+    return { ok: true };
+  } catch (e) { return { ok: false, error: mensajeAuth(e) }; }
+}
+async function entroConGoogle() {
+  if (!auth || !auth.currentUser) return false;
+  try { return (await auth.currentUser.getIdTokenResult()).signInProvider === "google.com"; } catch (e) { return false; }
+}
+const miCodigo = () => (auth && auth.currentUser ? auth.currentUser.uid : "");
+
+// Crea la cuenta (usuario + contraseña) y el negocio de un cliente, sin sacarte de tu sesión.
+// Usa una segunda conexión a Firebase que entra como el cliente solo para crear su negocio.
+async function crearClienteNuevo({ usuario, clave, slug, nombre }) {
+  usuario = limpiarUsuario(usuario); slug = limpiarSlug(slug);
+  if (!usuarioValido(usuario)) return { ok: false, error: "El usuario debe tener de 3 a 30 letras o números (sin espacios)." };
+  if (String(clave).length < 6) return { ok: false, error: "La contraseña debe tener al menos 6 caracteres." };
+  if (!/^[a-z0-9-]{3,40}$/.test(slug)) return { ok: false, error: "El enlace debe tener de 3 a 40 letras, números o guiones." };
+  if (!String(nombre || "").trim()) return { ok: false, error: "Escribe el nombre del negocio." };
+  if ((await refNegocio(slug).get()).exists) return { ok: false, error: "Ese enlace ya lo usa otro negocio. Prueba otro." };
+  const otra = firebase.initializeApp(firebase.app().options, "alta-" + Date.now());
+  try {
+    const cred = await otra.auth().createUserWithEmailAndPassword(aCorreo(usuario), clave);
+    const base = normalizar({ menu: [] });
+    base.negocio.nombre = String(nombre).trim();
+    base.negocio.descripcion = "";
+    base.negocio.marca.tira = false;
+    await otra.firestore().collection("negocios").doc(slug)
+      .set({ ...base, duenos: [cred.user.uid], creado: firebase.firestore.FieldValue.serverTimestamp() });
+    await otra.auth().signOut();
+    return { ok: true, uid: cred.user.uid, usuario, slug };
+  } catch (e) {
+    console.error(e);
+    return { ok: false, error: e && e.code && e.code.startsWith("auth/") ? mensajeAuth(e) : "No se pudo crear el negocio. Revisa tu internet e intenta otra vez." };
+  } finally {
+    try { await otra.delete(); } catch (e) {}
+  }
+}
+
+// Pasar un negocio a otra cuenta (por ejemplo, si el dueño perdió su contraseña y se hizo una nueva)
+async function darAccesoA(slug, uid) {
+  uid = String(uid || "").trim();
+  if (!/^[A-Za-z0-9]{20,40}$/.test(uid)) return { ok: false, error: "Ese código no parece válido. Debe ser el que aparece en el panel del dueño." };
+  try { await refNegocio(slug).update({ duenos: [uid] }); return { ok: true }; }
+  catch (e) { console.error(e); return { ok: false, error: "No se pudo cambiar. Revisa que hayas publicado las reglas nuevas." }; }
 }
 
 async function estaDentro() {
@@ -150,7 +243,9 @@ async function salir() {
   if (auth) await auth.signOut();
 }
 
-async function recuperarClave(correo) {
+async function recuperarClave(usuario) {
+  const correo = aCorreo(usuario);
+  if (esCuentaDeUsuario(correo)) return { ok: false, sinCorreo: true };    // las cuentas de usuario no tienen correo
   try { await auth.sendPasswordResetEmail(correo); return { ok: true }; }
   catch (e) { return { ok: false, error: mensajeAuth(e) }; }
 }
@@ -203,6 +298,7 @@ async function cargarDirectorio() {
 // Se vuelve administrador quien tenga un documento en admins/{su uid}. Eso solo se crea a mano en la consola.
 async function esAdministrador() {
   if (!auth || !auth.currentUser) return false;
+  if (!(await entroConGoogle())) return false;      // el administrador solo entra con Google (las reglas también lo exigen)
   try { return (await db.collection("admins").doc(auth.currentUser.uid).get()).exists; }
   catch (e) { return false; }
 }

@@ -28,6 +28,26 @@
   const TXT = {
     es: {
       titulo: "Panel de control", soloAdmins: "Acceso solo para administradores.", correo: "Correo", clave: "Contraseña",
+      entrarGoogle: "Entrar con Google", porque2fa: "Solo con Google: así tu cuenta queda protegida con la verificación en 2 pasos.",
+      noGoogle: "El panel de control solo se abre con «Entrar con Google». Sal y vuelve a entrar con Google.",
+      codigoAdmin: (c) => `Para hacer administradora a esta cuenta de Google, en Firebase crea un documento en la colección «admins» con este ID: ${c}`,
+      nuevoCliente: "+ Nuevo cliente", nuevoCliente2: "Nuevo cliente", cerrar: "Cerrar",
+      nuevoExplica: "Crea el usuario y el negocio de tu cliente. Luego entra a su panel con ese usuario para armar el menú, y pásale su usuario y contraseña.",
+      nombreNegocio: "Nombre del negocio", enlaceMenu: "Enlace del menú", usuario: "Usuario", contrasena: "Contraseña", otra: "Otra",
+      crearCliente: "Crear cliente", creando: "Creando…",
+      clienteListo: (n) => `Listo: se creó «${n}».`, datosAcceso: "Datos para entrar (cópialos antes de cerrar, la contraseña no se vuelve a mostrar):",
+      panelDueno: "Panel del dueño", menuCliente: "Su menú", copiarDatos: "Copiar datos", copiados: "Datos copiados",
+      abrirPanel: "Abrir su panel para armar el menú",
+      msgDatos: (n, u, c, panel, menu) => `${n}\nPanel: ${panel}\nUsuario: ${u}\nContraseña: ${c}\nMenú: ${menu}`,
+      accesoTitulo: "Acceso del dueño", accesoTexto: "Si el dueño perdió su contraseña: pídele que entre al panel con una cuenta nueva; le aparecerá un código. Pégalo aquí y el negocio pasa a esa cuenta (la cuenta vieja deja de tener acceso).",
+      codigoDueno: "Código de la cuenta nueva", darAcceso: "Pasar el negocio a esa cuenta", accesoListo: "Listo: el negocio ya es de la cuenta nueva.",
+      volverMenu: "← Volver al menú", directorio: "Directorio", tuId: "El ID de esta cuenta:", copiarId: "Copiar ID", idCopiado: "ID copiado",
+      entrarGoogleOtra: "Entrar con Google",
+      quien: (c, g) => `Entraste como ${c} (${g ? "con Google" : "con usuario y contraseña"}).`,
+      pasosAdmin: "Esta cuenta de Google todavía no es administradora. En Firebase → Firestore → colección «admins» → «Agregar documento», pega este ID como «ID del documento» y guarda. Luego toca Entrar con Google otra vez.",
+      sinPermisoReglas: "Firebase no dejó leer los datos. Revisa: 1) que entraste con Google, 2) que el documento con tu ID está en «admins», y 3) que publicaste las reglas nuevas (firestore.rules).",
+      otraCuenta: "Entraste con otra cuenta en otra pestaña (por ejemplo, el panel de un cliente). Vuelve a entrar con Google para seguir.",
+      notaPestana: "Ojo: si entras al panel del cliente en este mismo navegador, aquí se cierra tu sesión y tendrás que volver a entrar con Google. Puedes usar una ventana de incógnito para su panel.",
       entrar: "Entrar", sinAcceso: "Sin acceso", noEsAdmin: "Esta cuenta no es de administrador.", salir: "Salir",
       volver: "← Volver", actualizar: "Actualizar", negocios: "Negocios", buscarNegocio: "Buscar negocio…",
       fTodos: "Todos", fAtrasados: "Atrasados", fPronto: "Por vencer", fPausados: "Pausados", fSin: "Sin cobro",
@@ -90,6 +110,25 @@
     },
     en: {
       titulo: "Control panel", soloAdmins: "Administrators only.", correo: "Email", clave: "Password",
+      entrarGoogle: "Sign in with Google", porque2fa: "Google only: that way your account is protected by 2-Step Verification.",
+      noGoogle: "The control panel only opens with “Sign in with Google”. Log out and sign in with Google.",
+      codigoAdmin: (c) => `To make this Google account an admin, in Firebase create a document in the “admins” collection with this ID: ${c}`,
+      nuevoCliente: "+ New client", nuevoCliente2: "New client", cerrar: "Close",
+      nuevoExplica: "Creates your client's username and business. Then log in to their panel with that username to build the menu, and give them their username and password.",
+      nombreNegocio: "Business name", enlaceMenu: "Menu link", usuario: "Username", contrasena: "Password", otra: "New one",
+      crearCliente: "Create client", creando: "Creating…",
+      clienteListo: (n) => `Done: “${n}” was created.`, datosAcceso: "Login details (copy them before closing, the password won't be shown again):",
+      panelDueno: "Owner panel", menuCliente: "Their menu", copiarDatos: "Copy details", copiados: "Details copied",
+      abrirPanel: "Open their panel to build the menu",
+      accesoTitulo: "Owner access", accesoTexto: "If the owner lost their password: ask them to log in to the panel with a new account; they'll see a code. Paste it here and the business moves to that account (the old account loses access).",
+      codigoDueno: "New account's code", darAcceso: "Move the business to that account", accesoListo: "Done: the business now belongs to the new account.",
+      volverMenu: "← Back to the menu", directorio: "Directory", tuId: "This account's ID:", copiarId: "Copy ID", idCopiado: "ID copied",
+      entrarGoogleOtra: "Sign in with Google",
+      quien: (c, g) => `You're signed in as ${c} (${g ? "with Google" : "with username and password"}).`,
+      pasosAdmin: "This Google account isn't an admin yet. In Firebase → Firestore → “admins” collection → “Add document”, paste this ID as the “Document ID” and save. Then tap Sign in with Google again.",
+      sinPermisoReglas: "Firebase didn't allow reading the data. Check: 1) you signed in with Google, 2) the document with your ID is in “admins”, and 3) you published the new rules (firestore.rules).",
+      otraCuenta: "You logged in with another account in another tab (for example, a client's panel). Sign in with Google again to continue.",
+      notaPestana: "Heads up: if you log in to the client's panel in this same browser, your session here ends and you'll need to sign in with Google again. You can use an incognito window for their panel.",
       entrar: "Log in", sinAcceso: "No access", noEsAdmin: "This account is not an administrator.", salir: "Log out",
       volver: "← Back", actualizar: "Refresh", negocios: "Businesses", buscarNegocio: "Search business…",
       fTodos: "All", fAtrasados: "Overdue", fPronto: "Due soon", fPausados: "Paused", fSin: "No billing",
@@ -191,9 +230,10 @@
   const pantalla = (cual) => { for (const id of ["login", "denegado", "panel"]) $(id).hidden = id !== cual; };
 
   async function iniciar() {
-    if (!(await estaDentro())) { pantalla("login"); $("correo").focus(); return; }
-    if (!(await esAdministrador())) { pantalla("denegado"); return; }
+    if (!(await estaDentro())) { pantalla("login"); $("loginBtn").focus(); return; }
+    if (!(await esAdministrador())) { await mostrarDenegado(); return; }
     pantalla("panel");
+    vigilarSesion();
     await cargarTodo();
     if (!tourVisto("tour-control")) setTimeout(tutorial, 600);
   }
@@ -233,15 +273,85 @@
 
   bannerRed = vigilarConexion(t("sinRed"));
 
-  $("loginForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
+  // Si en otra pestaña alguien entra con otra cuenta, aquí se pierde la sesión de administrador
+  let vigilando = false, uidAdmin = "";
+  function vigilarSesion() {
+    uidAdmin = miCodigo();
+    if (vigilando || !auth) return;
+    vigilando = true;
+    auth.onAuthStateChanged((u) => {
+      if ($("panel").hidden || !uidAdmin) return;
+      if (!u || u.uid !== uidAdmin) {
+        uidAdmin = "";
+        negocios = []; cuentas = {}; pagos = []; reportes = []; elegido = null;
+        $("lista").innerHTML = ""; $("detalle").innerHTML = ""; $("tiles").innerHTML = "";
+        pantalla("login");
+        $("loginErr").textContent = t("otraCuenta");
+      }
+    });
+  }
+
+  $("loginBtn").addEventListener("click", async () => {
     $("loginBtn").disabled = true;
-    const r = await entrar($("correo").value.trim(), $("clave").value);
+    const r = await entrarConGoogle();
     $("loginBtn").disabled = false;
-    $("clave").value = "";
     if (!r.ok) { $("loginErr").textContent = authMsg(r.error); return; }
     $("loginErr").textContent = "";
     iniciar();
+  });
+
+  // =================================================================
+  //  NUEVO CLIENTE (usuario + negocio en un paso)
+  // =================================================================
+  const aSlugC = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  const PALABRAS_CLAVE = ["taco", "salsa", "tamal", "elote", "nopal", "limon", "mango", "frijol", "chile", "queso", "tortilla", "pozole"];
+  const claveNueva = () => {
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    return PALABRAS_CLAVE[r[0] % PALABRAS_CLAVE.length] + "-" + String(1000 + (r[1] % 9000));
+  };
+  let tocadoSlug = false, tocadoUsuario = false;
+  function abrirNuevo(si) {
+    $("nuevo").hidden = !si;
+    if (si) {
+      $("nuevoForm").hidden = false; $("nuevoListo").hidden = true; $("nErr").textContent = "";
+      for (const id of ["nNombre", "nSlug", "nUsuario"]) $(id).value = "";
+      $("nClave").value = claveNueva(); tocadoSlug = tocadoUsuario = false;
+      $("nuevo").scrollIntoView({ block: "start", behavior: "smooth" });
+      setTimeout(() => $("nNombre").focus(), 300);
+    }
+  }
+  $("nuevoBtn").addEventListener("click", () => abrirNuevo(true));
+  $("nuevoCerrar").addEventListener("click", () => abrirNuevo(false));
+  $("nGenerar").addEventListener("click", () => { $("nClave").value = claveNueva(); });
+  $("nNombre").addEventListener("input", () => {
+    const base = aSlugC($("nNombre").value);
+    if (!tocadoSlug) $("nSlug").value = base;
+    if (!tocadoUsuario) $("nUsuario").value = base.replace(/^(taqueria|tacos|tamales|antojitos|cocina|fonda|restaurante|cafeteria|cafe|los|las|el|la|don|dona)-/g, "").replace(/-/g, "").slice(0, 20);
+  });
+  $("nSlug").addEventListener("input", () => { tocadoSlug = true; });
+  $("nUsuario").addEventListener("input", () => { tocadoUsuario = true; });
+  $("nuevoForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("nBtn").disabled = true; $("nBtn").textContent = t("creando");
+    const datos = { nombre: $("nNombre").value, slug: $("nSlug").value, usuario: $("nUsuario").value, clave: $("nClave").value };
+    const r = await crearClienteNuevo(datos);
+    $("nBtn").disabled = false; $("nBtn").textContent = t("crearCliente");
+    if (!r.ok) { $("nErr").textContent = authMsg(r.error); return; }
+    const panel = new URL("admin.html", location.href).href, menu = new URL("index.html?n=" + r.slug, location.href).href;
+    const texto = TXT.es.msgDatos(datos.nombre.trim(), r.usuario, datos.clave, panel, menu);
+    $("nuevoForm").hidden = true;
+    $("nuevoListo").hidden = false;
+    $("nuevoListo").innerHTML = `<p class="ok-msg">${esc(t("clienteListo", datos.nombre.trim()))}</p>
+      <p class="muted">${esc(t("datosAcceso"))}</p>
+      <pre class="datos-acceso">${esc(texto)}</pre>
+      <div class="nuevo-acc"><button class="primary" type="button" id="nCopiar">${esc(t("copiarDatos"))}</button>
+      <a class="ghost btn-link" href="${esc(panel)}" target="_blank" rel="noopener">${esc(t("abrirPanel"))}</a></div>
+      <p class="muted">${esc(t("notaPestana"))}</p>`;
+    $("nCopiar").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(texto); aviso(t("copiados")); } catch (err) { aviso(texto); }
+    });
+    await cargarTodo();
+    elegido = r.slug; pintar();
   });
 
   async function cerrar(mensaje) {
@@ -253,6 +363,27 @@
   }
   $("salir").addEventListener("click", () => cerrar());
   $("denegadoSalir").addEventListener("click", () => cerrar());
+
+  // Pantalla "Sin acceso": siempre dice con qué cuenta entraste y su ID, para hacerla administradora
+  async function mostrarDenegado(motivo) {
+    const google = await entroConGoogle();
+    const u = auth && auth.currentUser;
+    $("denegadoTxt").textContent = motivo ? t(motivo) : google ? t("pasosAdmin") : t("noGoogle");
+    $("denegadoQuien").textContent = u ? t("quien", u.email || u.displayName || "—", google) : "";
+    $("denegadoId").textContent = miCodigo();
+    pantalla("denegado");
+  }
+  $("copiarId").addEventListener("click", async () => {
+    const id = $("denegadoId").textContent;
+    try { await navigator.clipboard.writeText(id); aviso(t("idCopiado")); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($("denegadoId")); getSelection().removeAllRanges(); getSelection().addRange(r); }
+  });
+  $("denegadoGoogle").addEventListener("click", async () => {
+    await salir();
+    const r = await entrarConGoogle();
+    if (!r.ok) { pantalla("login"); $("loginErr").textContent = authMsg(r.error); return; }
+    iniciar();
+  });
   $("recargar").addEventListener("click", () => cargarTodo().then(() => aviso(t("actualizado"))));
 
   // Cerrar sesión sola si nadie la usa
@@ -281,7 +412,8 @@
       pagos = sp.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0));
     } catch (e) {
       console.error(e);
-      aviso(e.code === "permission-denied" ? t("sinPermiso") : t("noCargo"));
+      if (e.code === "permission-denied") { await mostrarDenegado("sinPermisoReglas"); return; }
+      aviso(t("noCargo"));
       return;
     }
     // Que la fecha de pausa automática de cada negocio esté al día
@@ -497,6 +629,14 @@
         <button class="primary" type="submit">${t("guardarCobro")}</button>
       </form>
 
+      <h3>${t("accesoTitulo")}</h3>
+      <p class="muted">${t("accesoTexto")}</p>
+      <form id="formAcceso" class="ctl-form" novalidate>
+        <label class="field ctl-ancho">${t("codigoDueno")} <input id="aCodigo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <p class="err ctl-ancho" id="aErr" role="alert"></p>
+        <button class="ghost ctl-ancho" type="submit" id="aBtn">${t("darAcceso")}</button>
+      </form>
+
       <div class="peligro">
         <h3>${t("eliminarTitulo")}</h3>
         <p class="muted">${t("eliminarTexto")} <b>${esc(n.slug)}</b></p>
@@ -568,6 +708,18 @@
     e.preventDefault();
     const n = negocios.find((x) => x.slug === elegido);
     if (!n) return;
+
+    if (e.target.id === "formAcceso") {
+      const b = $("aBtn");
+      if (!b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = t("seguro"); setTimeout(() => { if (b.isConnected) { delete b.dataset.seguro; b.textContent = t("darAcceso"); } }, 4000); return; }
+      b.disabled = true;
+      const r = await darAccesoA(n.slug, $("aCodigo").value);
+      b.disabled = false; delete b.dataset.seguro; b.textContent = t("darAcceso");
+      if (!r.ok) { $("aErr").textContent = r.error; return; }
+      $("aCodigo").value = ""; $("aErr").textContent = "";
+      aviso(t("accesoListo"));
+      return;
+    }
 
     if (e.target.id === "formPago") {
       const monto = Number($("pMonto").value), fechaPago = $("pFecha").value;

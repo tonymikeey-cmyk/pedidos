@@ -181,3 +181,35 @@ menus with 2 columns, and puts the text in the box so you can fix any letter
 before adding. Works best with a photo taken straight on, with good light.
 File: leer-foto.js
 
+
+16) USERNAMES FOR OWNERS + GOOGLE-ONLY CONTROL PANEL (2-step)
+-------------------------------------------------------------
+Owners now log in with a USERNAME (no email). Old accounts with an email
+still work. Inside Firebase a username "donpepe" is stored as
+donpepe@usuarios.pedidos.invalid (.invalid can never be a real domain).
+
+New client, all from the control panel: "+ Nuevo cliente" -> business name,
+link, username, password (one is made up for you) -> "Crear cliente".
+Copy the login details it shows and give them to the owner.
+Owners change their password in their panel, section "Mi cuenta".
+If an owner forgets it: they make a new account (ask them to log in with a
+new username you create in Firebase, or create one with "Nuevo cliente" and
+delete the extra business), they see a code; in the control panel open their
+business -> "Acceso del dueño" -> paste the code -> tap twice.
+
+The CONTROL PANEL only opens with "Entrar con Google". The rules also require
+it, so a stolen password alone can't get into payments or admin actions.
+One-time setup (do these BEFORE uploading the new files):
+ 1. Firebase -> Authentication -> Sign-in method -> Add new provider -> Google
+    -> Enable -> pick your support email -> Save.
+ 2. Authentication -> Settings -> Authorized domains: make sure
+    tonymikeey-cmyk.github.io is in the list (add it if not).
+ 3. Turn on 2-Step Verification on that Google account:
+    myaccount.google.com -> Security -> 2-Step Verification.
+ 4. Open control.html -> Entrar con Google. It will say "Sin acceso" and show
+    an ID. In Firestore -> admins -> Add document -> Document ID = that ID
+    (no fields needed, or add any field). Delete your OLD admins document.
+ 5. Publish the new firestore.rules (Firestore -> Rules -> paste -> Publish).
+Logging in to a client's panel in the same browser logs you out of the
+control panel; use an incognito window for client panels.
+
